@@ -1,7 +1,6 @@
 package be.davidopdebeeck.rcaasapi.core.usecase.project;
 
 import app.dodb.smd.api.command.CommandHandler;
-import app.dodb.smd.api.metadata.Metadata;
 import be.davidopdebeeck.rcaasapi.core.domain.project.Project;
 import be.davidopdebeeck.rcaasapi.core.domain.project.ProjectId;
 import be.davidopdebeeck.rcaasapi.drivenport.ProjectRepository;
@@ -22,7 +21,7 @@ public class CreateProjectUseCase {
     }
 
     @CommandHandler
-    public ProjectIdTO handle(CreateProjectCommand command, Metadata metadata) {
+    public ProjectIdTO handle(CreateProjectCommand command) {
         ProjectId projectId = createProjectId(command);
 
         repository.save(new Project.Builder()

@@ -40,6 +40,25 @@ it takes what's saved as it is. There are no events.
 - A broken rule gives status 400 with a list of messages, such as `FROM_DATE_SHOULD_BE_BEFORE_TO_DATE`.
 - An update replaces the whole project. When two people save at the same time, the last one wins.
 
+### How we use SMD
+
+The [SMD skill](../.claude/skills/smd/SKILL.md) says how to work with it. It describes 0.0.14, the version in
+`rcaas-api/gradle/libs.versions.toml`, and was copied from commit `ca7bcb1` of
+[SMD](https://github.com/DavidOpDeBeeck/simple-message-dispatch), without its evals. Update both together. Where we
+differ from it:
+
+| In the skill | Here |
+|---|---|
+| One project with a package per layer | [A Gradle project per layer](#modules) |
+| `Get<Thing>Query` | `Find<Thing>Query`, or what it does, as in `GenerateCalendarQuery` |
+| One handler class per subject, such as `TicketQueryHandler` | One `UseCase` class per command or query |
+| Query results in `drivingport.transferobject` | In `core/transfer-object`, as the database [saves them](#database) too |
+| A message checks its own values | It only refuses what the server itself should have filled in. The domain checks what people enter, so they get every message at once. |
+| `@Aggregate`, loaded from its events | `Project` is loaded and saved whole. Its history isn't needed. |
+| Flyway | [Liquibase](#database) |
+| Who acted is the `Principal` | There are no accounts, so nobody knows. |
+| Wrong handlers stop the server from starting | Beans are made when they're first needed, so it shows at the first command or query. The tests that send one fail. |
+
 ## The calendar
 
 Nothing is stored per day. `CalendarFactory` makes six weeks from the release specifications each time it's asked. A

@@ -1,7 +1,6 @@
 package be.davidopdebeeck.rcaasapi.application;
 
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
@@ -14,8 +13,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @Target(TYPE)
 @Retention(RUNTIME)
-@EnableAutoConfiguration
-@SpringBootTest(classes = RcaasApiApplicationConfiguration.class, webEnvironment = RANDOM_PORT)
+@SpringBootTest(classes = RcaasApiApplication.class, webEnvironment = RANDOM_PORT)
 @ExtendWith({SpringExtension.class})
 public @interface AcceptanceTest {
 }

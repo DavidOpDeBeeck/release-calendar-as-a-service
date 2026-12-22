@@ -1,6 +1,6 @@
 [versions]
 spring-boot = "4.0.3"
-smd = "0.0.12"
+smd = "0.0.14"
 commons-lang3 = "3.19.0"
 jackson-databind = "2.20.0"
 jackson-annotations = "2.20"
