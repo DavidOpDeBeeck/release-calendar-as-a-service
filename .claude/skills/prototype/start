@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Puts the template over the app of the branch you're on, in a worktree of its own.
+set -euo pipefail
+
+scratch=${1:?usage: start <new folder outside every checkout>}
+template="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/template"
+
+git worktree add --quiet --detach "$scratch" HEAD
+cd "$scratch/rcaas-ui"
+cp -r "$template" src/prototype
+mv src/prototype/main.ts src/main.tsx
+mv src/prototype/vite.config.ts .
+
+# The app itself is still in React, so what the new UI is made with is only added here
+npx --yes "$(node -p 'require("./package.json").packageManager')" add --save-exact --prefer-offline --reporter=silent \
+  solid-js@2.0.6 @solidjs/web@2.0.6 @solidjs/router@2.0.1 @solidjs/vite-plugin@3.0.1 \
+  tailwindcss@4.3.5 @tailwindcss/vite@4.3.5 vite@8.4.5 @vitejs/plugin-react@6.4.0
+
+echo "Fill $PWD/src/prototype/options.ts and build on $PWD/src/prototype/ui"

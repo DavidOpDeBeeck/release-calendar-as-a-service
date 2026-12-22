@@ -1,0 +1,31 @@
+/* The frame's own styles, which never reach the panes. */
+@import "tailwindcss" source(none);
+@source "./frame.tsx";
+
+:root { --left: #2f5be0; --right: #b45a09; --on-side: #fff; --scheme: light; --bg: #fff; --subtle: #f7f7f8; --raised: #fff; --ink: #1b1b1f; --muted: #5f5f66; --line: #e6e6ea; --on-ink: #fff; --soft: rgb(27 27 31 / .09); --strong: rgb(27 27 31 / .13); --ready: #1c7b51; --ready-bg: #e8f6ee; }
+:root.dark { --left: #8aa8ff; --right: #f2b04c; --on-side: #111114; --scheme: dark; --bg: #111114; --subtle: #18181c; --raised: #1c1c21; --ink: #ececf1; --muted: #9c9ca6; --line: #2a2a31; --on-ink: #111114; --soft: rgb(236 236 241 / .1); --strong: rgb(236 236 241 / .15); --ready: #4cc38a; --ready-bg: #13281e; }
+/* What's on the left is blue and what's on the right amber, in the sidebar and above the pane */
+.on-left { --side: var(--left); }
+.on-right { --side: var(--right); }
+.tinted:is(.on-left, .on-right), :is(.on-left, .on-right) > .tinted { background: color-mix(in srgb, var(--side) 16%, transparent); }
+button.tinted:is(.on-left, .on-right):hover { background: color-mix(in srgb, var(--side) 24%, transparent); }
+button { cursor: pointer; border-radius: .5rem; }
+.icon { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; color: var(--muted); }
+.icon:hover { background: var(--soft); color: var(--ink); }
+@media (pointer: coarse) { .icon { width: 36px; height: 36px; } }
+.icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+select { color-scheme: var(--scheme); }
+option { background: var(--raised); color: var(--ink); }
+/* The browser's own list, drawn like the rest of the sidebar where the browser lets us */
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select::picker(select) { position-try-order: most-height; margin-block: 4px; min-width: anchor-size(width); max-width: min(400px, 100vw - 24px); max-height: min(380px, 100% - 8px); border: 1px solid var(--line); border-radius: 10px; background: var(--raised); padding: 5px; color: var(--ink); font-size: 13px; font-weight: 400; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
+  option { min-height: 32px; gap: 8px; border-radius: 6px; background: none; padding: 5px 8px; line-height: 20px; white-space: normal; }
+  option:is(:hover, :focus) { outline: 0; background: var(--soft); }
+  option::checkmark { content: ''; width: 14px; height: 14px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.3 3.3L13 4.7'/%3E%3C/svg%3E") center / contain; }
+  @media (pointer: coarse) { option { min-height: 42px; font-size: 15px; } }
+}
+.switch { display: flex; flex-shrink: 0; gap: 3px; border-radius: .5rem; background: var(--soft); padding: 3px; }
+.switch button { display: grid; place-items: center; min-width: 28px; height: 28px; border-radius: 6px; padding: 0 5px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.switch button[aria-pressed=true] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+.switch button:is(.on-left, .on-right)[aria-pressed=true] { background: var(--side); color: var(--on-side); }
