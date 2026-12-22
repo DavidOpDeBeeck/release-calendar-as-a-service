@@ -1,0 +1,2 @@
+/* The new UI's styles. All of the theme is there, so a version's colour can be `var(--color-blue-500)`. */
+@import "tailwindcss" source(".") theme(static);
