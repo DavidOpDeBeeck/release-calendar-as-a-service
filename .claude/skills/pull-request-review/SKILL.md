@@ -18,13 +18,15 @@ Unresolved problems block merging. [Merge](#merge) only when asked.
 ## Review standards
 
 - **Goal.** Check that the change does what the [description](../pull-request/SKILL.md#description) promises, on every
-  screen, for whoever plans the releases and for whoever only opens the link.
-- **Rules.** Check that the server's modules still depend on each other as `rcaas-api` has them, and that the change
-  follows the conventions of the files around it.
+  screen, for whoever plans the releases and for whoever only opens the link, and that
+  [Features](../../../docs/features.md) still says what people can do.
+- **Rules.** Check the [hard rules](../../../AGENTS.md#hard-rules) and the conventions for [code](../../../AGENTS.md#code)
+  and the [web app](../../../AGENTS.md#web-app).
 - **Compatibility.** Changesets on `master` stay untouched. Projects saved before the change still load, and their
   links still work. The TypeScript types match what the server sends.
-- **Proof.** Existing tests still cover as much. New behaviour on the server has a test. The web app has no tests, so
-  check that the description says how it was tested.
+- **Proof.** Existing tests still cover as much. New behaviour on the server has a test of the
+  [right kind](../../../docs/development.md#tests). The web app has no tests, so check that the description says how it
+  was tested.
 - **Scope.** Keep what the description promises. Keep a second feature too, but flag it if the description missed it.
   Check all callers.
 - **Remove** unrelated refactors, moves, renames, formatting churn, dead or duplicate code and tests,

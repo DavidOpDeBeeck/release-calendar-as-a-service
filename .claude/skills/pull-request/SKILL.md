@@ -7,8 +7,8 @@ description: Prepare, open, describe, verify, update or finish a Release Calenda
 
 ## Prepare a pull request
 
-1. Work in your own git worktree. Branch from the latest `origin/master`, one change per branch, unless asked
-   to [stack](#stacks).
+1. Follow [Process](../../../AGENTS.md#process). Branch from the latest `origin/master`, one change per branch, unless
+   asked to [stack](#stacks).
 2. [Check the change](#before-pushing), push and open against the chosen base. For new and existing pull
    requests, [write the description](#description) and [verify the change](#verification).
 3. Once [CI](#ci) passes, report the pull request, its Test Drive address and anything unchecked. For a review or a
@@ -65,8 +65,8 @@ that apply, about one screen in all:
 - **Tested**: what you checked and where. End with what you didn't check and why.
 - **Worth knowing**: risks, decisions worth questioning and problems you saw but left alone.
 
-Link an issue it resolves with `Closes #<number>`. Omit the history and anything obvious from the diff. Commits and pull
-requests don't say that an AI made them. Never link a prototype: it only runs on someone's own machine.
+Link an issue it resolves with `Closes #<number>`. Omit the history and anything obvious from the diff. Never link
+a prototype: it only runs on someone's own machine.
 
 ## Verification
 
@@ -76,8 +76,8 @@ requests don't say that an AI made them. Never link a prototype: it only runs on
 | Fix | Reproduce it first, then check the fix on the running branch. |
 | Other changes | Check everything the description promises on the running branch. |
 
-For a running app, use the pull request's [Test Drive preview](#test-drive) once it runs your commit, or run the branch
-locally. Never use production.
+For a running app, use the pull request's [Test Drive preview](#test-drive) once it runs your commit, or
+[run the branch locally](../../../docs/development.md#run). Never use production.
 
 For something people see, check desktop and phone sizes, light and dark, and reduced motion, in Chromium and in WebKit.
 Look at a project with three environments and one with about 18. If a change saves something, open the link in a second
@@ -106,9 +106,8 @@ Without attachment support, give the person the files. Never commit screenshots 
 Add requested changes to the existing branch. When its base moves, fetch and merge the base in, such as
 `git merge origin/master`. Never rebase a pushed branch. Preserve both sides of conflicts.
 
-For database changes, add the next numbered file in `rcaas-api/driven-adapter/src/main/resources/db/changelog` and
-include it in `master.xml` there. Never edit a changeset that is on `master`. If numbers clash, renumber the one that
-isn't there yet.
+For [database](../../../docs/architecture.md#database) changes, never edit a changeset that is on `master`. If numbers
+clash, renumber the one that isn't there yet.
 
 [Check and push](#before-pushing), refresh the title, description and media, and wait for [CI](#ci).
 
