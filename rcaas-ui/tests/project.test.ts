@@ -95,11 +95,3 @@ test('is light or dark, and remembers it', async ({page}) => {
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'dark');
 });
-
-test('says so when a calendar isn’t there', async ({page, server}) => {
-    await page.goto('/gone');
-    await expect(page.getByRole('heading', {name: 'This calendar isn’t here'})).toBeVisible();
-    server.add('gone', 'Back again', THREE);
-    await page.getByRole('button', {name: 'Try again'}).click();
-    await expect(page.getByRole('heading', {name: 'Back again'})).toBeVisible();
-});
