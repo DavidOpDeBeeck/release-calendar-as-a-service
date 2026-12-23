@@ -13,7 +13,7 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
 - Each environment has a line in its own colour. A release is on its day, with its version.
 - Every week starts with the version that's in use on each environment.
 - A release that moved shows where it was, and the line is dashed until its new day.
-- You go to another month with the buttons or the left and right arrow keys, and back with Today, which is only there when you're in another month.
+- You go to another month with the buttons or the left and right arrow keys. In another month, Today brings you back.
 
 ## Releases
 
