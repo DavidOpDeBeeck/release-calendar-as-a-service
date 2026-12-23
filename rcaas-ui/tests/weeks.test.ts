@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import type {Locator, Page} from '@playwright/test';
 import {expect, releaseOf, test, THREE} from './calendar.ts';
 import type {Release} from './server.ts';
 
@@ -63,23 +63,40 @@ test('shows what someone else added in the next month', async ({page, server}) =
     await expect(releaseOf(page, 'DEMO', '1', 'Wed 3 Feb')).toBeVisible();
 });
 
-test('says which environment it is where a line starts', async ({page, server}) => {
-    await page.setViewportSize({width: 360, height: 700});
-    server.add('webshop', 'Webshop', [every('DEMO', 1, '2027-01-13', 14)]);
+test('keeps two rhythms apart that have the same name, version and color', async ({page, server}) => {
+    server.add('webshop', 'Webshop', [every('QA', 1, '2027-01-04', 14), every('QA', 1, '2027-01-13', 14)]);
     await page.goto('/webshop');
-    await expect(lanesOf(page, '11 January', 'DEMO').locator('.pill .pill-name')).toBeVisible();
+    await expect(lanesOf(page, '11 January', 'QA').locator('.pill[data-kind=release]')).toHaveCount(1);
+    await expect(lanesOf(page, '11 January', 'QA').nth(1).getByText('on Wed 13 Jan')).toBeAttached();
 });
 
-for (const width of [360, 1280]) {
+const boxesOf = async (pills: Locator) => (await Promise.all((await pills.all()).map(pill => pill.boundingBox()))).filter(box => box !== null);
+const apart = async (pills: Locator) => {
+    const boxes = await boxesOf(pills);
+    return boxes.slice(1).every((box, i) => box.x >= boxes[i].x + boxes[i].width);
+};
+
+for (const width of [360, 800, 1280]) {
     test(`keeps long names off the next release, ${width} wide`, async ({page, server}) => {
         await page.setViewportSize({width, height: 700});
-        server.add('webshop', 'Webshop', [every('PRODUCTION-EUROPE', 123, '2027-01-05', 1)]);
+        server.add('webshop', 'Webshop', [every('PRODUCTION-EUROPE', 123, '2027-01-05', 1), every('CUSTOMER-NORTH', 123, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}})]);
         await page.goto('/webshop');
         const pills = lanesOf(page, '11 January', 'PRODUCTION-EUROPE').locator('.pill');
         await expect(pills).toHaveCount(7);
-        await expect.poll(async () => {
-            const boxes = await Promise.all((await pills.all()).map(async pill => (await pill.boundingBox())!));
-            return boxes.slice(1).every((box, i) => box.x >= boxes[i]!.x + boxes[i]!.width);
-        }).toBe(true);
+        await expect.poll(() => apart(pills)).toBe(true);
+        const moved = lanesOf(page, '11 January', 'CUSTOMER-NORTH');
+        await expect.poll(() => apart(moved.locator('.pill'))).toBe(true);
+        await expect(moved.getByText('CUSTOMER-NORTH 124 would be Mon 11 Jan, moved to Tue 12 Jan')).toBeAttached();
     });
 }
+
+test('says which environment it is where a line starts, also on a phone', async ({page, server}) => {
+    await page.setViewportSize({width: 360, height: 700});
+    server.add('webshop', 'Webshop', [every('DEMO', 12345, '2027-01-13', 14), every('LAST', 123, '2027-01-17', 14), every('DAILY', 123, '2027-01-12', 1)]);
+    await page.goto('/webshop');
+    for (const environment of ['DEMO', 'LAST', 'DAILY']) {
+        const name = lanesOf(page, '11 January', environment).locator('.pill-name').first();
+        await expect(name).toBeVisible();
+        expect(await name.evaluate(({scrollWidth, clientWidth}) => scrollWidth - clientWidth)).toBeLessThanOrEqual(1);
+    }
+});

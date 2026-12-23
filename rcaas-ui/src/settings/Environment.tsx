@@ -92,7 +92,7 @@ const Details = (props: EnvironmentProps) => (
                         <li class="flex items-center gap-2">
                             <span class="text-muted"><Icon name="arrows-left-right"/></span>
                             <span class="flex-1">Moved from {formatDate(rescheduling().from)} to <b class="font-bold">{formatDate(rescheduling().to)}</b></span>
-                            <IconButton icon="x" kind="quiet" class="small" label="Delete rescheduling" onClick={() => props.removeRescheduling(index)}/>
+                            <IconButton icon="x" kind="quiet" class="small" label="Delete rescheduling" onClick={event => event.detail < 2 && props.removeRescheduling(index)}/>
                         </li>
                     )}
                 </For>
@@ -100,7 +100,7 @@ const Details = (props: EnvironmentProps) => (
         </Show>
         <div class="-mx-1 flex justify-between">
             <Button icon="arrows-left-right" class="small" onClick={() => props.reschedule()}>Move a release</Button>
-            <IconButton icon="trash" kind="danger" class="small" label={`Remove ${props.specification.version.environment}`} onClick={() => props.remove()}/>
+            <IconButton icon="trash" kind="danger" class="small" label={`Remove ${props.specification.version.environment}`} onClick={event => event.detail < 2 && props.remove()}/>
         </div>
     </div>
 );

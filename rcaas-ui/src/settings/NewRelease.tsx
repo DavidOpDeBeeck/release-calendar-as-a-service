@@ -31,9 +31,9 @@ export default function NewRelease(props: { color: string; cancel: () => void; d
     const {save} = useProject();
     const first = untrack(() => ({environment: '', version: '', startDate: '', sprintLength: '', color: props.color}));
     const form = createForm(first, problemsOf, async ({environment, version, startDate, sprintLength, color}) => {
-        const added = {version: {environment, value: version, color}, startDate, sprintLength: Number(sprintLength), reschedulings: []};
+        const added = {version: {environment, value: Number(version), color}, startDate, sprintLength: Number(sprintLength), reschedulings: []};
         await save(all => [...all, added]);
-        props.done(added);
+        return () => props.done(added);
     });
     return (
         <form class="view flex min-h-0 flex-1 flex-col" onSubmit={form.submit} novalidate>

@@ -45,7 +45,7 @@ function Form(props: NewReschedulingProps & { coming: Coming[] }) {
             if (index < 0) throw new Error(`${environment} isn’t in the settings anymore.`);
             return all.map((each, i) => i === index ? {...each, reschedulings: [...each.reschedulings, rescheduling]} : each);
         });
-        props.done();
+        return props.done;
     });
     const version = () => coming.find(({date}) => date === form.values().from)?.value ?? '?';
     const later = () => daysBetween(form.values().from, form.values().to);

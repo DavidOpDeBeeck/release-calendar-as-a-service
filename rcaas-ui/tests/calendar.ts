@@ -28,4 +28,6 @@ export const test = base.extend<{ server: InventedServer }>({
 });
 
 export const releaseOf = (page: Page, environment: string, version: string, day: string) =>
-    page.getByRole('group', {name: environment, exact: true, includeHidden: true}).locator('.run', {hasText: new RegExp(`${version}\\s*on ${day}`)});
+    page.getByRole('group', {name: environment, exact: true, includeHidden: true})
+        .locator('.run', {hasText: `on ${day}`})
+        .locator('.pill[data-kind=release]', {hasText: new RegExp(`(^|\\s)${version}$`)});

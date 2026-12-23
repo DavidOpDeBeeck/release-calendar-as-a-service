@@ -20,7 +20,7 @@ type ReleasesProps = {
 };
 
 export default function Releases(props: ReleasesProps) {
-    const {specifications, save} = useProject();
+    const {specifications, save, saving} = useProject();
     const theme = useContext(ThemeContext);
     const [error, setError] = createSignal('');
     const short = () => specifications().length > MOST_CARDS;
@@ -28,6 +28,7 @@ export default function Releases(props: ReleasesProps) {
     const next = (index: number) => props.now.environments()[index]?.coming.find(({date}) => date > props.now.today());
 
     const change = async (to: (specifications: Specification[]) => Specification[]) => {
+        if (saving()) return;
         setError('');
         await save(to).catch(error => setError(error.message));
     };
@@ -37,7 +38,7 @@ export default function Releases(props: ReleasesProps) {
 
     return (
         <div class="view flex min-h-0 flex-1 flex-col">
-            <DrawerBody>
+            <DrawerBody busy={saving()}>
                 <Show when={error()}><Message>{error()}</Message></Show>
                 <div class={['environments grid grid-cols-1', short() ? 'gap-0.5' : 'gap-3']} data-short={short() ? '' : undefined}>
                     <For each={specifications()} keyed={keyOf} fallback={<p class="text-muted">No releases yet. Add the first one, and it’s on the calendar.</p>}>
@@ -49,7 +50,7 @@ export default function Releases(props: ReleasesProps) {
                                          open={!short() || props.unfolded.has(specification())}
                                          latest={props.latest === keyOf(specification())}
                                          toggle={() => props.unfolded.toggle(specification())}
-                                         reschedule={() => props.reschedule(specification())}
+                                         reschedule={() => !saving() && props.reschedule(specification())}
                                          remove={() => void remove(index())}
                                          removeRescheduling={which => void removeRescheduling(index(), which)}/>
                         )}
@@ -57,7 +58,7 @@ export default function Releases(props: ReleasesProps) {
                 </div>
             </DrawerBody>
             <footer class="flex justify-between gap-2.5 border-t border-line px-6 pt-3 pb-5 max-md:px-4.5 max-md:pt-2.5 max-md:pb-[max(14px,env(safe-area-inset-bottom))]">
-                <Button kind="primary" icon="plus" onClick={() => props.add(unusedColour())}>Add a release</Button>
+                <Button kind="primary" icon="plus" onClick={() => !saving() && props.add(unusedColour())}>Add a release</Button>
                 <Button class="md:hidden" icon={theme.dark() ? 'sun' : 'moon'} onClick={theme.toggle}>{theme.dark() ? 'Light' : 'Dark'}</Button>
             </footer>
         </div>

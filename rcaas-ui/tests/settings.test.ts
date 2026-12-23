@@ -20,6 +20,12 @@ const openSettings = async (page: Page, project = 'webshop') => {
     await page.getByRole('button', {name: 'Show settings'}).click();
 };
 const environment = (page: Page, name: string) => page.getByRole('article').filter({has: page.getByRole('heading', {name})});
+const fillRelease = async (page: Page, sprintLength: string) => {
+    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Version', {exact: true}).fill('7');
+    await page.getByLabel('Start date').fill('2027-01-12');
+    await page.getByLabel('Sprint length', {exact: true}).fill(sprintLength);
+};
 const settle = (page: Page) => page.evaluate(() => Promise.all(document.getAnimations().map(({finished}) => finished.catch(() => undefined))));
 
 test('shows a card per environment, with what is in use and what comes next', async ({page}) => {
@@ -141,24 +147,17 @@ test('shows the release that was added open, and in view, when there are many', 
     await expect(environment(page, 'LAST').getByText('Every day since Wed 20 Jan, from version 1')).toBeInViewport();
 });
 
-test('asks for at least a day between two releases', async ({page, server}) => {
+test('asks for a sprint of at least a day', async ({page}) => {
     await openSettings(page);
     await page.getByRole('button', {name: 'Add a release'}).click();
-    await page.getByLabel('Environment').fill('DEMO');
-    await page.getByLabel('Version', {exact: true}).fill('0');
-    await page.getByLabel('Start date').fill('2027-01-12');
-    const sprintLength = page.getByLabel('Sprint length', {exact: true});
-    await sprintLength.fill('0');
+    await fillRelease(page, '');
+    await page.getByRole('button', {name: 'Lower Sprint length'}).click();
+    await expect(page.getByLabel('Sprint length', {exact: true})).toHaveValue('1');
+    await page.getByLabel('Sprint length', {exact: true}).fill('0');
     await page.getByRole('button', {name: 'Add release'}).click();
     await expect(page.getByRole('alert')).toHaveText('Use at least 1 day.');
-    await expect(sprintLength).toBeFocused();
-    expect(server.busy).toBe(false);
-
-    await sprintLength.press('ArrowDown');
-    await expect(sprintLength).toHaveValue('1');
-    await expect(page.getByRole('alert')).toBeHidden();
-    await page.getByRole('button', {name: 'Add release'}).click();
-    await expect(environment(page, 'DEMO')).toBeVisible();
+    await expect(page.getByLabel('Sprint length', {exact: true})).toBeFocused();
+    await expect(page.getByRole('dialog', {name: 'New release'})).toBeVisible();
 });
 
 test('moves an upcoming release, and back', async ({page}) => {
@@ -335,4 +334,81 @@ test('changes between light and dark in the settings on a phone', async ({page, 
     await dark.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByRole('button', {name: 'Light'})).toBeVisible();
+});
+
+test('keeps the first change when the next one follows at once', async ({page, server}) => {
+    await openSettings(page);
+    server.slowness = 400;
+    const remove = (environment: string) => page.getByRole('button', {name: `Remove ${environment}`}).elementHandle();
+    const both = [await remove('TST'), await remove('ACC')];
+    await page.evaluate(buttons => buttons.forEach(button => (button as HTMLElement).click()), both);
+    await expect(page.getByRole('heading', {name: 'TST'})).toHaveCount(0);
+    await expect(page.getByRole('article')).toHaveCount(2);
+    await expect.poll(() => server.busy).toBe(false);
+    await page.reload();
+    await page.getByRole('button', {name: 'Show settings'}).click();
+    await expect(page.getByRole('article').getByRole('heading')).toHaveText(['ACC', 'PRD']);
+});
+
+test('removes one environment with a double click', async ({page}) => {
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Remove TST'}).dblclick({delay: 60});
+    await expect(page.getByRole('heading', {name: 'TST'})).toHaveCount(0);
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('article').getByRole('heading')).toHaveText(['ACC', 'PRD']);
+});
+
+test('starts afresh in another calendar', async ({page, server}) => {
+    server.add('shop', 'Shop', THREE);
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Add a release'}).click();
+    await page.getByLabel('Environment').fill('DEMO');
+    await page.evaluate(() => {
+        history.pushState(null, '', '/shop');
+        dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page.getByRole('heading', {name: 'Shop'})).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('keeps the keyboard in the settings', async ({page}) => {
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Add a release'}).press('Enter');
+    await expect(page.getByLabel('Environment')).toBeFocused();
+    await page.getByRole('button', {name: 'Cancel'}).press('Enter');
+    await expect(page.getByRole('dialog').locator(':focus')).toHaveCount(1);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByText('January 2027')).toBeAttached();
+});
+
+test('stays closed when it’s closed while saving', async ({page, server}) => {
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Add a release'}).click();
+    await fillRelease(page, '7');
+    server.slowness = 400;
+    await page.getByRole('button', {name: 'Add release'}).click();
+    await page.getByRole('button', {name: 'Close'}).click();
+    await expect(releaseOf(page, 'DEMO', '8', 'Tue 19 Jan')).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('waits with the next change until what comes next is there too', async ({page}) => {
+    await openSettings(page);
+    await expect(environment(page, 'TST').getByText('Wed 27 Jan')).toBeVisible();
+    let arrive = () => {};
+    const arrived = new Promise<void>(resolve => arrive = resolve);
+    await page.route('**/calendar?yearMonth=2027-2', async route => {
+        await arrived;
+        await route.fallback();
+    });
+    await page.getByRole('button', {name: 'Remove TST'}).click();
+    await page.waitForTimeout(500);
+    await page.getByRole('button', {name: 'Remove ACC'}).click();
+    await page.waitForTimeout(500);
+    arrive();
+    await expect(environment(page, 'TST')).toHaveCount(0);
+    await page.reload();
+    await page.getByRole('button', {name: 'Show settings'}).click();
+    await expect(environment(page, 'PRD')).toBeVisible();
+    await expect(environment(page, 'TST')).toHaveCount(0);
 });
