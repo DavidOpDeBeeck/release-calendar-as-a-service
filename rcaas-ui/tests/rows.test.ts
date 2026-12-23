@@ -194,7 +194,7 @@ test('stays in the month when you choose a line while it’s still moving', asyn
         await new Promise(resolve => setTimeout(resolve, 60));
         document.querySelector<HTMLElement>('[aria-label="Only TST"]')!.click();
     });
-    await expect(page.getByRole('region', {name: /^Week of/}).first()).toBeVisible();
+    await expect(monthOf(page, 'February 2027').getByRole('group')).toHaveCount(1);
     await expect(releaseOf(page, 'TST', '154', 'Wed 3 Feb')).toBeVisible();
     await expect(heading(page)).toHaveText('February 2027');
 });

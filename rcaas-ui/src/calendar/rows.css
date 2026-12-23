@@ -28,7 +28,13 @@
         position: relative;
         width: calc(var(--name) + var(--all) * var(--day-w));
         min-height: 100%;
-        padding: var(--head-h) 0 var(--spare);
+        padding: var(--head-h) 0 calc(var(--spare) + var(--room, 0px));
+    }
+
+    .rows-measure {
+        position: absolute;
+        height: var(--lane-h);
+        visibility: hidden;
     }
 
     .rows-days,

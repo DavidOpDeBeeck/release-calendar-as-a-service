@@ -1,12 +1,13 @@
 import './rows.css';
-import {createMemo, createSignal, For, onSettled, Repeat, Show, untrack} from 'solid-js';
+import {createEffect, createMemo, createSignal, For, onSettled, Repeat, Show, untrack} from 'solid-js';
 import {addDays, daysBetween, formatDate, WEEKDAYS} from '../dates.ts';
 import {YearMonth} from '../domain/YearMonth.ts';
+import {useChoice} from '../environments/choice.ts';
 import {useProject} from '../project.ts';
 import type {Day, Lane} from './lanes.ts';
 import Line from './Line.tsx';
 import {createMonths, type LoadedMonth} from './months.ts';
-import {draggable, glide, movesLittle} from './moving.ts';
+import {draggable, glide, holdRow, movesLittle} from './moving.ts';
 import Run from './Run.tsx';
 
 export type Place = { month: string; day: string; part: number; top: number };
@@ -22,6 +23,7 @@ const widthOf = (name: string) => [...name].reduce((width, letter) => width + (l
 
 export default function Rows(props: { days: Day[]; place: Place; arrived: () => void }) {
     const {month, look, stay, moveMonthsWith} = useProject();
+    const choice = useChoice();
     const opened = untrack(month);
     const first = opened.plus(-REACH).firstDay();
     const all = daysBetween(first, opened.plus(REACH).firstDay());
@@ -47,6 +49,7 @@ export default function Rows(props: { days: Day[]; place: Place; arrived: () => 
     let shown = opened;
     let aim: YearMonth | undefined;
     let stopGliding: (() => void) | undefined;
+    let letRowGo: (() => void) | undefined;
     let rests: ReturnType<typeof setTimeout> | undefined;
     let isOpen = false;
 
@@ -105,6 +108,21 @@ export default function Rows(props: { days: Day[]; place: Place; arrived: () => 
         if (speed && !movesLittle()) glideTo(position() + speed * GLIDES_ON / dayWidth);
     };
 
+    createEffect(() => ({all: choice.all(), shown: choice.all().filter(choice.shows)}), (now, before) => {
+        if (!before || `${now.all}` !== `${before.all}` || `${now.shown}` === `${before.shown}`) return;
+        const rows = untrack(lanes).map(({environment}) => environment);
+        const kept = rows.findIndex(name => now.shown.includes(name) && before.shown.includes(name));
+        const row = view.querySelector<HTMLElement>(`[data-position="${kept}"]`);
+        if (!row) return;
+        const shownIn = (rows: string[]) => rows.filter(name => now.shown.includes(name)).length;
+        letRowGo?.();
+        letRowGo = holdRow(view, row, shownIn(rows.slice(0, kept)), shownIn(rows));
+    });
+
+    const interrupt = () => {
+        letRowGo?.();
+        halt();
+    };
     onSettled(() => {
         measure();
         const {place} = props;
@@ -123,13 +141,13 @@ export default function Rows(props: { days: Day[]; place: Place; arrived: () => 
         });
         resized.observe(view);
         resized.observe(view.querySelector('.rows-all')!);
-        view.addEventListener('pointerdown', halt);
-        view.addEventListener('wheel', halt, {passive: true});
+        view.addEventListener('pointerdown', interrupt);
+        view.addEventListener('wheel', interrupt, {passive: true});
         const stopDragging = draggable(view, pixels => view.scrollLeft += pixels, letGo);
         const stopMoving = moveMonthsWith(goTo);
         return () => {
             const last = aim ?? shown;
-            halt();
+            interrupt();
             clearTimeout(rests);
             resized.disconnect();
             stopDragging();

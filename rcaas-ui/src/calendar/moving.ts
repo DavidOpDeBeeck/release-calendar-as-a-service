@@ -60,3 +60,47 @@ export function draggable(view: HTMLElement, moveBy: (pixels: number) => void, l
         view.removeEventListener('click', click, true);
     };
 }
+
+const FOLDS_FOR = 340;
+
+const heightOfRow = (view: HTMLElement) => {
+    const row = view.appendChild(document.createElement('i'));
+    row.className = 'rows-measure';
+    const height = row.getBoundingClientRect().height;
+    row.remove();
+    return height;
+};
+
+const isFolding = (view: HTMLElement) => view.getAnimations({subtree: true}).some(animation => animation instanceof CSSTransition && animation.transitionProperty === 'height');
+
+export function holdRow(view: HTMLElement, row: HTMLElement, rowsAbove: number, rows: number) {
+    const top = view.querySelector<HTMLElement>('.rows-corner')!.offsetHeight;
+    const height = heightOfRow(view);
+    const spare = parseFloat(getComputedStyle(row.parentElement!).paddingBottom);
+    const mostScrolled = Math.max(0, top + rows * height + spare - view.clientHeight);
+    const from = row.offsetTop - view.scrollTop;
+    const place = Math.min(view.clientHeight - height, Math.max(top, from));
+    const end = top + rowsAbove * height;
+    const to = end - Math.min(mostScrolled, Math.max(0, end - place));
+    const move = (place: number) => view.scrollTop = row.offsetTop - place;
+    const letGo = () => void view.style.removeProperty('--room');
+
+    if (!view.scrollTop && !mostScrolled) return letGo;
+    if (movesLittle()) {
+        move(to);
+        return letGo;
+    }
+    view.style.setProperty('--room', `${view.clientHeight}px`);
+    let frame = 0;
+    const rest = () => {
+        move(to);
+        if (isFolding(view)) frame = requestAnimationFrame(rest);
+        else letGo();
+    };
+    const stop = glide(from, to, FOLDS_FOR, move, rest);
+    return () => {
+        stop();
+        cancelAnimationFrame(frame);
+        letGo();
+    };
+}

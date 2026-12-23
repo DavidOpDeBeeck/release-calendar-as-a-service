@@ -126,12 +126,42 @@ test('gives more than five environments a row each, and fewer the weeks', async 
     await expect(releaseOf(page, 'ACC NL', '134', 'Mon 18 Jan')).toBeVisible();
     await expect(page.getByRole('group', {name: 'ACC NL'}).locator('.rows-name').getByText('133')).toBeInViewport();
 
-    await page.getByRole('button', {name: 'Only ACC NL'}).click();
+    await page.goto('/webshop');
     await expect(weeks(page)).toHaveCount(5);
-    await expect(month(page, 'January 2027')).toHaveCount(0);
-    await expect(page.getByRole('button', {name: 'All instead of ACC NL'}).first()).toBeVisible();
-    await releaseOf(page, 'ACC NL', '134', 'Mon 18 Jan').click();
-    await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(18);
+});
+
+test('stays in rows when you choose a line, and when you see all again', async ({page}) => {
+    await page.goto('/portal');
+    const rows = month(page, 'January 2027').getByRole('group');
+    await page.getByRole('button', {name: 'Only ACC NL'}).click();
+    await expect(rows).toHaveCount(1);
+    await expect(weeks(page)).toHaveCount(0);
+    await expect(releaseOf(page, 'ACC NL', '134', 'Mon 18 Jan')).toBeVisible();
+    await chooser(page).click();
+    await pick(page, 'TST');
+    await page.keyboard.press('Escape');
+    await expect(rows).toHaveCount(2);
+    await expect(weeks(page)).toHaveCount(0);
+    await showing(page).getByRole('button', {name: 'Show all'}).click();
+    await expect(rows).toHaveCount(18);
+});
+
+test('keeps the row you press in view while the others fold away and come back', async ({page, server, isMobile}) => {
+    test.skip(isMobile);
+    server.add('forty', 'Forty', Array.from({length: 40}, (_, i) => ({...EIGHTEEN[i % 18], environment: `E${i + 1}`})));
+    await page.goto('/forty');
+    const name = page.getByRole('group', {name: 'E30', exact: true}).locator('.rows-name');
+    const height = async () => Math.round((await name.boundingBox())!.y);
+    const topOfRows = async () => page.locator('.rows-corner').evaluate(corner => Math.round(corner.getBoundingClientRect().bottom) + 1);
+    await page.locator('.rows').evaluate(view => view.scrollTop = 700);
+    await expect(name).toBeInViewport({ratio: 1});
+    await page.getByRole('button', {name: 'Only E30', exact: true}).click();
+    await expect.poll(height).toBe(await topOfRows());
+    await expect(name).toBeInViewport({ratio: 1});
+    await page.getByRole('button', {name: 'All instead of E30'}).click();
+    await page.waitForTimeout(500);
+    await expect(name).toBeInViewport({ratio: 1});
+    await expect(page.getByRole('group', {name: 'E31', exact: true}).locator('.rows-name')).toBeInViewport({ratio: 1});
 });
 
 test('shows the version on the first day of another month, and all its days', async ({page}) => {
@@ -475,9 +505,9 @@ test('starts another month at its first day after going back and forth', async (
     await page.getByRole('button', {name: 'Go to next month'}).click();
     await expect(month(page, 'February 2027')).toBeVisible();
     await page.waitForTimeout(400);
-    await page.getByRole('button', {name: 'Only TST'}).click();
+    await changeLayout(page, true, 'Show weeks');
     await expect(weeks(page).first()).toBeVisible();
-    await releaseOf(page, 'TST', '154', 'Wed 3 Feb').click();
+    await changeLayout(page, true, 'Show a row for each environment');
     await expect(month(page, 'February 2027')).toBeVisible();
     await expect(dayOf(page, '2027-02-01')).toBeInViewport({ratio: 1});
     await expect(dayOf(page, '2027-02-20')).not.toBeInViewport();

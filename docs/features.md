@@ -21,7 +21,7 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
 - You go to another month with the buttons or the left and right arrow keys. When a month doesn’t fit in rows, those keys go
   sideways through the days. In another month, Today brings you back.
 - You choose which environments you see from a list that says what's in use and what's next. Press a line to see only that
-  one, and again to see all.
+  one, and again to see all. The calendar stays in weeks or in rows, however few you choose.
 - While something is left out, it says what you're looking at, with a way back to all.
 
 ## Releases
