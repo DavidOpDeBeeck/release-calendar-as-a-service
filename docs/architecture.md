@@ -1,0 +1,72 @@
+# Architecture
+
+A [web app](#web-app) in `rcaas-ui`, a server in `rcaas-api` and a [database](#database). Pictures:
+[who uses it](../diagrams/Context%20Diagram.png), [the parts](../diagrams/Container%20Diagram.png) and
+[the server's modules](../diagrams/Module%20Structure.png).
+
+## Modules
+
+The server has one Gradle project per layer. The folders are in `rcaas-api`:
+
+| Module | Holds | Uses directly |
+|---|---|---|
+| `core/domain` | `Project`, its release specifications, the calendar made from them, and the rules | `framework` |
+| `core/transfer-object` | What the API sends and gets, also inside commands and queries. Names end in `TO`. | |
+| `core/driving-port` | The commands and queries | `transfer-object` |
+| `core/driven-port` | What the use cases need from outside: `ProjectRepository`, `ProjectQueryRepository` | `domain`, `transfer-object` |
+| `core/use-case` | One class per command or query, which handles it | `domain`, both ports, `framework` |
+| `driving-adapter` | The HTTP controllers and what an error looks like | `driving-port`, `framework` |
+| `driven-adapter` | The database | `driven-port` |
+| `application` | Starts it all, with the settings, metrics and traces | `use-case`, both adapters |
+| `framework` | Checking rules and collecting the messages | |
+| `core/test-constant` | Example projects, only for tests | `domain`, `transfer-object` |
+
+A module also gets what its ports pass on: `domain` and `transfer-object`. `use-case`, both adapters and `application` each
+have a Spring configuration class. The other modules don't need Spring.
+
+## Commands and queries
+
+A controller sends a command or a query through SMD's gateway, in one transaction. To create or update, the use case makes
+or loads a `Project`, calls it and saves it. For the calendar it loads the `Project` and saves nothing. To read a project,
+it takes what's saved as it is. There are no events.
+
+| Request | Message |
+|---|---|
+| `POST /api/v1/projects` | `CreateProjectCommand` |
+| `PUT /api/v1/projects/{id}` | `UpdateProjectCommand`, with the name and every release specification |
+| `GET /api/v1/projects/{id}` | `FindProjectByIdQuery` |
+| `GET /api/v1/projects/{id}/calendar?yearMonth=2026-12` | `GenerateCalendarQuery` |
+
+- A broken rule gives status 400 with a list of messages, such as `FROM_DATE_SHOULD_BE_BEFORE_TO_DATE`.
+- An update replaces the whole project. When two people save at the same time, the last one wins.
+
+## The calendar
+
+Nothing is stored per day. `CalendarFactory` makes six weeks from the release specifications each time it's asked. A
+`SprintBasedReleaseSpecification` says which version is in use on a date. There's a release on a day when that version
+differs from the day before. A rescheduling holds the version back until its last date.
+
+## Database
+
+PostgreSQL, with one table, `projects`: the ID, and the project as JSON. The JSON is a `ProjectTO`, the same record the
+API sends. So renaming or removing a field in a `TO` also changes how saved projects are read. Dates are saved as
+`[2026, 12, 1]`.
+
+Liquibase makes the table. Changesets are numbered files in `rcaas-api/driven-adapter/src/main/resources/db/changelog`,
+listed in `master.xml`.
+
+## Web app
+
+| Folder in `rcaas-ui/src` | Holds |
+|---|---|
+| `pages` | The start page `/` and a project's page `/:id` |
+| `action-bar`, `calendar`, `settings`, `project` | The parts of those pages |
+| `queries` | Every request to the server, and the sentences for its messages |
+| `domain` | The types of what the server sends, and `YearMonth` |
+
+nginx serves the build and passes `/api` on to the server.
+
+## Metrics and traces
+
+The server has its health and Prometheus metrics on port 8081, under `/actuator`. With `OTEL_TRACE_ENABLED=true` it sends
+every request, command and query as a trace to `OTEL_TRACE_ENDPOINT`.
