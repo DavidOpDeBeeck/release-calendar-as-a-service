@@ -30,6 +30,8 @@ export function TextField(props: FieldProps) {
     );
 }
 
+const MOST_DIGITS = 9;
+
 export function NumberField(props: FieldProps & { unit?: string; min?: number }) {
     const id = createUniqueId();
     const step = (by: number) => props.write(String(Math.max(props.min ?? 0, (Number(props.value) || 0) + by)));
@@ -40,7 +42,7 @@ export function NumberField(props: FieldProps & { unit?: string; min?: number })
         step(by);
     };
     const type = (input: HTMLInputElement) => {
-        const digits = input.value.replace(/\D/g, '');
+        const digits = input.value.replace(/\D/g, '').slice(0, MOST_DIGITS);
         input.value = digits;
         props.write(digits);
     };

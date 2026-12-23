@@ -1,4 +1,7 @@
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-export const formatDate = (date: string, options: Intl.DateTimeFormatOptions = {weekday: 'short', day: 'numeric', month: 'short'}) =>
+const DAY: Intl.DateTimeFormatOptions = {weekday: 'short', day: 'numeric', month: 'short'};
+const inAnotherYear = (date: string) => Number(date.slice(0, 4)) !== new Date().getFullYear();
+
+export const formatDate = (date: string, options: Intl.DateTimeFormatOptions = inAnotherYear(date) ? {...DAY, year: 'numeric'} : DAY) =>
     new Date(`${date}T12:00`).toLocaleDateString('en-GB', options).replace(',', '');
