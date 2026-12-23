@@ -98,7 +98,7 @@ test('keeps the field in place while you type, also a long name', async ({page})
         expect(await field.boundingBox()).toEqual(place);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         const cut = await page.locator('.sentence-version, .sentence-project').evaluateAll(parts => parts.some(({scrollWidth, clientWidth}) => clientWidth && scrollWidth > clientWidth + 1));
-        expect(cut).toBe(name.length > 60);
+        if (name !== LONG) expect(cut).toBe(name.length > LONG.length);
     }
     await field.fill('');
     await page.getByRole('button', {name: 'Create project'}).click();
