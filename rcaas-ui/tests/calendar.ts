@@ -1,4 +1,4 @@
-import {expect, test as base, type BrowserContext} from '@playwright/test';
+import {expect, test as base, type BrowserContext, type Page} from '@playwright/test';
 import {InventedServer, type Release} from './server.ts';
 
 export {expect};
@@ -26,3 +26,8 @@ export const test = base.extend<{ server: InventedServer }>({
         await use(server);
     }, {auto: true}],
 });
+
+export const releaseOf = (page: Page, environment: string, version: string, day: string) =>
+    page.getByRole('group', {name: environment, exact: true, includeHidden: true})
+        .locator('.run', {hasText: `on ${day}`})
+        .locator('.pill[data-kind=release]', {hasText: new RegExp(`(^|\\s)${version}$`)});

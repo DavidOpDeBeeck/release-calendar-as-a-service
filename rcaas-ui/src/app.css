@@ -50,6 +50,8 @@
         --v-pink: oklch(.75 .16 350);
 
         --h: 40px;
+        --bar-h: 56px;
+        --days-h: 32px;
         --pill-h: 24px;
         --line-h: 3px;
         --narrow: 'Barlow Semi Condensed', sans-serif;
@@ -116,6 +118,13 @@
     :focus-visible {
         outline: 3px solid var(--focus);
         outline-offset: 2px;
+    }
+
+    @media (width < 48rem) {
+        :root {
+            --bar-h: 54px;
+            --days-h: 26px;
+        }
     }
 
     @media (pointer: coarse) {

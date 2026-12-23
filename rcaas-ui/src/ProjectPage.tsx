@@ -2,7 +2,6 @@ import {useParams} from '@solidjs/router';
 import {createSignal, Errored, Loading, Show, type Element} from 'solid-js';
 import Bar from './bar/Bar.tsx';
 import Calendar from './calendar/Calendar.tsx';
-import {createVersionsOnEachDay} from './calendar/versions.ts';
 import {createProjectState, ProjectContext, useProject} from './project.ts';
 import Settings, {type SettingsView} from './settings/Settings.tsx';
 import {Trouble, Waiting} from './states.tsx';
@@ -36,13 +35,12 @@ function WithTrouble(props: { children: Element }) {
 
 function Project() {
     const {project} = useProject();
-    const versions = createVersionsOnEachDay();
     const [settings, setSettings] = createSignal<SettingsView | undefined>(undefined);
     useTitle(() => project().name);
     return (
         <div class="flex min-h-dvh flex-col">
-            <Bar versions={versions} openSettings={() => setSettings({name: 'list'})}/>
-            <WithTrouble><Calendar versions={versions.shown()}/></WithTrouble>
+            <Bar openSettings={() => setSettings({name: 'list'})}/>
+            <WithTrouble><Calendar/></WithTrouble>
             <Settings view={settings()} show={setSettings}/>
         </div>
     );

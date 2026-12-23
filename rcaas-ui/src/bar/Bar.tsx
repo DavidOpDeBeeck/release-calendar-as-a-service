@@ -1,23 +1,24 @@
+import './bar.css';
 import {onSettled, useContext} from 'solid-js';
-import type {VersionsOnEachDay} from '../calendar/versions.ts';
 import {Button, IconButton} from '../controls/Button.tsx';
 import {useProject} from '../project.ts';
 import {ThemeContext} from '../theme.ts';
 
-export default function Bar(props: { versions: VersionsOnEachDay; openSettings: () => void }) {
-    const {project, toThisMonth} = useProject();
+export default function Bar(props: { openSettings: () => void }) {
+    const {project, isThisMonth, toThisMonth} = useProject();
     const theme = useContext(ThemeContext);
+    let bar!: HTMLElement;
+    const backToThisMonth = () => {
+        toThisMonth();
+        bar.querySelector<HTMLElement>('.bar-months button')?.focus();
+    };
     return (
-        <header class="flex flex-wrap items-center gap-2 border-b border-line px-5 py-2.5 max-md:px-3">
-            <h1 class="mr-auto min-w-0 truncate text-2xl font-bold max-md:order-first max-md:basis-[calc(100%-10rem)]">{project().name}</h1>
+        <header class="bar" ref={bar}>
+            <h1 class="bar-project">{project().name}</h1>
+            <Button class={['bar-today', {away: !isThisMonth()}]} kind={isThisMonth() ? 'quiet' : 'primary'} onClick={backToThisMonth}>Today</Button>
             <Months/>
-            <Button kind="quiet" onClick={toThisMonth}>Today</Button>
-            <div class="flex items-center gap-2 max-md:order-first max-md:gap-0">
-                <IconButton icon={props.versions.shown() ? 'eye-slash' : 'eye'} label="Show all versions for each day" kind="quiet"
-                            pressed={props.versions.shown()} onClick={() => props.versions.toggle()}/>
-                <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" onClick={theme.toggle}/>
-                <IconButton icon="gear-six" label="Show settings" kind="quiet" onClick={() => props.openSettings()}/>
-            </div>
+            <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" onClick={theme.toggle}/>
+            <IconButton icon="gear-six" label="Show settings" kind="quiet" onClick={() => props.openSettings()}/>
         </header>
     );
 }
@@ -34,9 +35,9 @@ function Months() {
         return () => document.removeEventListener('keydown', press);
     });
     return (
-        <div class="inline-flex items-center max-md:mr-auto" role="group" aria-label="Month">
+        <div class="bar-months" role="group" aria-label="Month" data-loading={loadingMonth() ? '' : undefined}>
             <IconButton icon="caret-left" label="Go to previous month" kind="quiet" onClick={previousMonth}/>
-            <p class={['min-w-37 text-center text-lg font-bold whitespace-nowrap tabular-nums', {'opacity-60': loadingMonth()}]} aria-live="polite">{month().getMonthName()} {month().year}</p>
+            <p class="bar-month" aria-live="polite">{month().getMonthName()} {month().year}</p>
             <IconButton icon="caret-right" label="Go to next month" kind="quiet" onClick={nextMonth}/>
         </div>
     );

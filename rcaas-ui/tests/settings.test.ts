@@ -1,5 +1,5 @@
 import type {Page} from '@playwright/test';
-import {expect, test, THREE} from './calendar.ts';
+import {expect, releaseOf, test, THREE} from './calendar.ts';
 
 test.beforeEach(({server}) => server.add('webshop', 'Webshop', THREE));
 
@@ -78,7 +78,7 @@ test('stays closed when it’s closed while saving', async ({page, server}) => {
     server.slowness = 400;
     await page.getByRole('button', {name: 'Add release'}).click();
     await page.getByRole('button', {name: 'Close'}).click();
-    await expect(page.locator('[data-date="2027-01-19"]').getByText('DEMO 8')).toBeVisible();
+    await expect(releaseOf(page, 'DEMO', '8', 'Tue 19 Jan')).toBeVisible();
     await expect(page.getByRole('dialog')).toBeHidden();
 });
 
@@ -116,7 +116,7 @@ test('opens the settings of a project with a sprint of zero days', async ({page,
     await page.getByRole('button', {name: 'Remove TST'}).click();
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByRole('button', {name: 'Close'}).click();
-    await expect(page.locator('[data-date="2027-01-06"]').getByText('ACC 121')).toBeVisible();
+    await expect(releaseOf(page, 'ACC', '121', 'Wed 6 Jan')).toBeVisible();
 });
 
 test('takes a version of at most nine digits', async ({page}) => {

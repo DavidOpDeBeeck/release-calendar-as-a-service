@@ -1,6 +1,6 @@
 import {Show} from 'solid-js';
 
-export type PillKind = 'now' | 'release';
+export type PillKind = 'now' | 'release' | 'gone';
 
 export const Pill = (props: { kind: PillKind; environment?: string; version?: string | number }) => (
     <span class="pill" data-kind={props.kind}>

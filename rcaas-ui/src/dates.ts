@@ -6,3 +6,5 @@ const isFarAway = (date: string) => Math.abs(Date.parse(date) - Date.now()) > HA
 
 export const formatDate = (date: string, options: Intl.DateTimeFormatOptions = isFarAway(date) ? {...DAY, year: 'numeric'} : DAY) =>
     new Date(`${date}T12:00`).toLocaleDateString('en-GB', options).replace(',', '');
+
+export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
