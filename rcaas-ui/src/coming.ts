@@ -1,0 +1,32 @@
+import {createMemo} from 'solid-js';
+import {findCalendar} from './api.ts';
+import {lanesOf} from './calendar/lanes.ts';
+import type {DayTO} from './domain/CalendarTO.ts';
+import {YearMonth} from './domain/YearMonth.ts';
+import {useProject} from './project.ts';
+
+export type Coming = { date: string; value: string };
+export type EnvironmentNow = { environment: string; color: string; value?: string; coming: Coming[] };
+
+const daysOf = (id: string, month: YearMonth) => findCalendar(id, month.toFormattedString()).then(({weeks}) => weeks.flatMap(({days}) => days));
+
+export function createEnvironmentsNow() {
+    const {id, specifications, saves} = useProject();
+    const days = createMemo(async (): Promise<DayTO[]> => {
+        saves();
+        const month = YearMonth.parseDate(new Date());
+        const [now, after] = await Promise.all([daysOf(id(), month), daysOf(id(), month.next())]);
+        return [...now, ...after.filter(({date}) => date > now[now.length - 1].date)];
+    });
+    const today = () => days().find(({today}) => today)!.date;
+    const environments = createMemo(() => {
+        const from = days().filter(({date}) => date >= today()).map(day => ({date: day.date, lanes: lanesOf(day, specifications())}));
+        return specifications().map(({version: {environment, color}}, lane): EnvironmentNow => ({
+            environment,
+            color,
+            value: from[0].lanes[lane].value,
+            coming: from.filter(({lanes}) => lanes[lane].release).map(({date, lanes}) => ({date, value: lanes[lane].value!})),
+        }));
+    });
+    return {today, environments};
+}
