@@ -113,3 +113,12 @@ test('goes back to this month and keeps the keyboard in the bar', async ({page})
     await expect(page.getByText('January 2027')).toBeVisible();
     await expect(page.getByRole('button', {name: 'Go to previous month'})).toBeFocused();
 });
+
+test('goes on to the next day by itself', async ({page, server}) => {
+    await page.goto('/webshop');
+    await expect(page.locator('time[aria-current=date]')).toHaveText('14');
+    server.today = '2027-01-15';
+    await page.clock.setFixedTime('2027-01-15T07:00');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(page.locator('time[aria-current=date]')).toHaveText('15');
+});

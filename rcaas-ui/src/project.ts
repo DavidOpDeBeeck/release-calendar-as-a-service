@@ -2,18 +2,24 @@ import {createContext, createMemo, createSignal, flush, isPending, latest, refre
 import {findCalendar, findProject, updateProject} from './api.ts';
 import type {SprintBasedReleaseSpecificationTO} from './domain/ReleaseTO.ts';
 import {YearMonth} from './domain/YearMonth.ts';
+import {createToday} from './today.ts';
 
 export type Specification = SprintBasedReleaseSpecificationTO;
 
 const thisMonth = () => YearMonth.parseDate(new Date());
 
 export function createProjectState(id: () => string) {
+    const today = createToday();
     const [month, setMonth] = createSignal(thisMonth());
     const project = createMemo(() => {
+        today();
         month();
         return findProject(id());
     });
-    const calendar = createMemo(() => findCalendar(id(), month().toFormattedString()));
+    const calendar = createMemo(() => {
+        today();
+        return findCalendar(id(), month().toFormattedString());
+    });
     const specifications = createMemo(() => project().specifications.map(({sprintBased}) => sprintBased));
 
     const [saving, setSaving] = createSignal(false);
@@ -24,13 +30,14 @@ export function createProjectState(id: () => string) {
     };
 
     return {
+        today,
         project,
         calendar,
         specifications,
         reload,
         saving,
         month: () => latest(month),
-        isThisMonth: () => month().toFormattedString() === thisMonth().toFormattedString(),
+        isThisMonth: () => month().toFormattedString() === YearMonth.parseDate(new Date(today())).toFormattedString(),
         loadingMonth: () => isPending(() => calendar()),
         nextMonth: () => void setMonth(month => month.next()),
         previousMonth: () => void setMonth(month => month.previous()),
