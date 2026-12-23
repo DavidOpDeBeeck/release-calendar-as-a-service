@@ -21,7 +21,7 @@ const openSettings = async (page: Page, project = 'webshop') => {
 };
 const environment = (page: Page, name: string) => page.getByRole('article').filter({has: page.getByRole('heading', {name})});
 const fillRelease = async (page: Page, sprintLength: string) => {
-    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Environment', {exact: true}).fill('DEMO');
     await page.getByLabel('Version', {exact: true}).fill('7');
     await page.getByLabel('Start date').fill('2027-01-12');
     await page.getByLabel('Sprint length', {exact: true}).fill(sprintLength);
@@ -87,7 +87,7 @@ test('previews a release while it is filled in', async ({page}) => {
     await expect(page.getByText('PRD ?')).toBeVisible();
     await expect(page.getByText('First day')).toBeVisible();
 
-    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Environment', {exact: true}).fill('DEMO');
     await page.getByLabel('Version', {exact: true}).fill('7');
     await expect(page.getByText('DEMO 7')).toBeVisible();
     await page.getByLabel('Start date').fill('2027-01-12');
@@ -112,9 +112,9 @@ test('adds a release that others see too', async ({page, browser, server}) => {
     await page.getByRole('button', {name: 'Add a release'}).click();
     await page.getByRole('button', {name: 'Add release'}).click();
     await expect(page.getByText('Name the environment, such as PRD.')).toBeVisible();
-    await expect(page.getByLabel('Environment')).toBeFocused();
+    await expect(page.getByLabel('Environment', {exact: true})).toBeFocused();
 
-    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Environment', {exact: true}).fill('DEMO');
     await page.getByRole('button', {name: 'Add release'}).click();
     await expect(page.getByLabel('Version', {exact: true})).toBeFocused();
     await page.getByLabel('Version', {exact: true}).fill('7');
@@ -139,7 +139,7 @@ test('shows the release that was added open, and in view, when there are many', 
     await page.setViewportSize({width: 390, height: 420});
     await openSettings(page, 'portal');
     await page.getByRole('button', {name: 'Add a release'}).click();
-    await page.getByLabel('Environment').fill('LAST');
+    await page.getByLabel('Environment', {exact: true}).fill('LAST');
     await page.getByLabel('Version', {exact: true}).fill('1');
     await page.getByLabel('Start date').fill('2027-01-20');
     await page.getByLabel('Sprint length', {exact: true}).fill('1');
@@ -287,12 +287,12 @@ test('keeps what you fill in while another month arrives', async ({page, server}
     const arrive = await holdNextProject(page);
     await openSettingsInFebruary(page);
     await page.getByRole('button', {name: 'Add a release'}).click();
-    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Environment', {exact: true}).fill('DEMO');
     await page.getByLabel('Version', {exact: true}).fill('7');
     server.add('webshop', 'Webshop', [...THREE, {environment: 'UAT', version: 1, start: '2027-01-12', sprintLength: 7, color: 'red'}]);
     arrive();
     await expect(page.getByRole('group', {name: 'UAT', includeHidden: true})).not.toHaveCount(0);
-    await expect(page.getByLabel('Environment')).toHaveValue('DEMO');
+    await expect(page.getByLabel('Environment', {exact: true})).toHaveValue('DEMO');
     await expect(page.getByLabel('Version', {exact: true})).toHaveValue('7');
     await expect(page.getByLabel('Version', {exact: true})).toBeFocused();
     await expect(page.getByRole('radio', {name: 'Red'})).toBeChecked();
@@ -364,7 +364,7 @@ test('starts afresh in another calendar', async ({page, server}) => {
     server.add('shop', 'Shop', THREE);
     await openSettings(page);
     await page.getByRole('button', {name: 'Add a release'}).click();
-    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Environment', {exact: true}).fill('DEMO');
     await page.evaluate(() => {
         history.pushState(null, '', '/shop');
         dispatchEvent(new PopStateEvent('popstate'));
@@ -376,7 +376,7 @@ test('starts afresh in another calendar', async ({page, server}) => {
 test('keeps the keyboard in the settings', async ({page}) => {
     await openSettings(page);
     await page.getByRole('button', {name: 'Add a release'}).press('Enter');
-    await expect(page.getByLabel('Environment')).toBeFocused();
+    await expect(page.getByLabel('Environment', {exact: true})).toBeFocused();
     await page.getByRole('button', {name: 'Cancel'}).press('Enter');
     await expect(page.getByRole('dialog').locator(':focus')).toHaveCount(1);
     await page.keyboard.press('ArrowRight');
@@ -421,13 +421,13 @@ test('keeps the drawer open when selecting text ends outside it', async ({page, 
     test.skip(isMobile, 'There is no space next to the drawer.');
     await openSettings(page);
     await page.getByRole('button', {name: 'Add a release'}).click();
-    await page.getByLabel('Environment').fill('DEMO');
-    const field = (await page.getByLabel('Environment').boundingBox())!;
+    await page.getByLabel('Environment', {exact: true}).fill('DEMO');
+    const field = (await page.getByLabel('Environment', {exact: true}).boundingBox())!;
     await page.mouse.move(field.x + 40, field.y + 10);
     await page.mouse.down();
     await page.mouse.move(100, field.y + 10, {steps: 4});
     await page.mouse.up();
-    await expect(page.getByLabel('Environment')).toHaveValue('DEMO');
+    await expect(page.getByLabel('Environment', {exact: true})).toHaveValue('DEMO');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.mouse.click(100, 300);
     await expect(page.getByRole('dialog')).toBeHidden();

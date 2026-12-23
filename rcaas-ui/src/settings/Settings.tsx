@@ -1,6 +1,6 @@
 import './settings.css';
 import {createSignal, Match, Switch} from 'solid-js';
-import {createEnvironmentsNow} from '../coming.ts';
+import type {EnvironmentsNow} from '../coming.ts';
 import {Drawer} from '../controls/Drawer.tsx';
 import type {Specification} from '../project.ts';
 import {createUnfolded, keyOf} from './unfolded.ts';
@@ -11,8 +11,7 @@ import Releases from './Releases.tsx';
 export type SettingsView = { name: 'list' } | { name: 'release'; color: string } | { name: 'rescheduling'; specification: Specification };
 const TITLES = {list: 'Settings', release: 'New release', rescheduling: 'Move a release'};
 
-export default function Settings(props: { view: SettingsView | undefined; show: (view: SettingsView | undefined) => void }) {
-    const now = createEnvironmentsNow();
+export default function Settings(props: { now: EnvironmentsNow; view: SettingsView | undefined; show: (view: SettingsView | undefined) => void }) {
     const unfolded = createUnfolded();
     const [latest, setLatest] = createSignal('');
     const place = {top: 0};
@@ -22,7 +21,7 @@ export default function Settings(props: { view: SettingsView | undefined; show: 
     return (
         <Drawer open={!!props.view} title={TITLES[props.view?.name ?? 'list']} close={() => props.show(undefined)}>
             <Switch fallback={
-                <Releases now={now} unfolded={unfolded} latest={latest()} place={place}
+                <Releases now={props.now} unfolded={unfolded} latest={latest()} place={place} close={() => props.show(undefined)}
                           add={color => {
                               setLatest('');
                               props.show({name: 'release', color});
@@ -41,7 +40,7 @@ export default function Settings(props: { view: SettingsView | undefined; show: 
                         }}/>
                     )}
                 </Match>
-                <Match when={rescheduling()}>{view => <NewRescheduling now={now} specification={view().specification} done={toList}/>}</Match>
+                <Match when={rescheduling()}>{view => <NewRescheduling now={props.now} specification={view().specification} done={toList}/>}</Match>
             </Switch>
         </Drawer>
     );

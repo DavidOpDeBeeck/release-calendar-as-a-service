@@ -1,0 +1,305 @@
+@layer components {
+    .chooser {
+        gap: 7px;
+        max-width: 220px;
+    }
+
+    .chooser[data-active] {
+        color: var(--bg);
+        --btn: var(--ink);
+        --btn-hover: color-mix(in oklab, var(--ink) 86%, var(--bg));
+        --btn-active: color-mix(in oklab, var(--ink) 74%, var(--bg));
+    }
+
+    .chooser-summary {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .choose {
+        position: fixed;
+        inset: var(--top) var(--right) auto auto;
+        flex-direction: column;
+        width: 372px;
+        max-width: calc(100% - 24px);
+        max-height: min(840px, calc(100dvh - var(--top) - 12px));
+        margin: 0;
+        padding: 12px;
+        border: 0;
+        border-radius: 20px;
+        outline: 0;
+        background: var(--raised);
+        color: var(--ink);
+        box-shadow: 0 16px 50px rgb(9 18 48 / .2), 0 0 0 1px var(--line);
+        opacity: 0;
+        translate: 0 -8px;
+        transition: opacity 160ms, translate 220ms var(--slide), display 220ms allow-discrete, overlay 220ms allow-discrete;
+        --under: var(--raised);
+    }
+
+    .choose:popover-open {
+        display: flex;
+        opacity: 1;
+        translate: 0 0;
+    }
+
+    @starting-style {
+        .choose:popover-open {
+            opacity: 0;
+            translate: 0 -8px;
+        }
+    }
+
+    .choose-find {
+        flex-shrink: 0;
+    }
+
+    .choose-list {
+        flex: 1;
+        min-height: 0;
+        margin: 6px 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    .btn.environment {
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        padding: 0 10px 0 8px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 500;
+        --h: 36px;
+        --pill-h: 21px;
+    }
+
+    .btn.environment:active {
+        scale: 1;
+    }
+
+    .environment:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .environment-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        font: 700 16px/1.3 var(--narrow);
+        text-align: left;
+        text-overflow: ellipsis;
+    }
+
+    .environment-now {
+        color: var(--muted);
+        font: 600 14px/1 var(--narrow);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .environment-day {
+        width: 5.6em;
+        color: var(--muted);
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    .environment .pill {
+        min-width: 0;
+        font-size: 13.5px;
+    }
+
+    .threaded {
+        position: relative;
+        display: inline-flex;
+        flex-shrink: 0;
+        margin-left: 14px;
+    }
+
+    .threaded::before {
+        content: '';
+        position: absolute;
+        top: calc(50% - var(--line-h) / 2);
+        right: 100%;
+        width: 18px;
+        height: var(--line-h);
+        background: var(--v);
+    }
+
+    .tick {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 2px var(--v);
+        color: var(--on);
+        transition: background-color var(--fast);
+    }
+
+    .tick .icon {
+        width: 12px;
+        height: 12px;
+        scale: 0;
+        transition: scale 200ms var(--pop);
+    }
+
+    .environment[aria-pressed=true] .tick {
+        background: var(--v);
+    }
+
+    .environment[aria-pressed=true] .tick .icon {
+        scale: 1;
+    }
+
+    .showing {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 18px;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: max-content;
+        max-width: calc(100% - 24px);
+        margin-inline: auto;
+        padding: 8px 8px 8px 14px;
+        border-radius: 99px;
+        background: var(--raised);
+        box-shadow: 0 10px 34px rgb(9 18 48 / .22), 0 0 0 1px var(--line);
+        animation: rise 320ms var(--slide) backwards;
+        --under: var(--raised);
+        --pill-h: 25px;
+    }
+
+    body:has(.choose:popover-open) .showing {
+        display: none;
+    }
+
+    .showing .btn {
+        flex-shrink: 0;
+        min-height: 36px;
+    }
+
+    .showing-one,
+    .showing-names {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .showing-names {
+        gap: 8px;
+    }
+
+    .showing-name {
+        display: flex;
+        min-width: 0;
+    }
+
+    .showing-name .pill {
+        flex-shrink: 1;
+        max-width: 240px;
+    }
+
+    .showing-name .pill-name {
+        overflow: hidden;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+    }
+
+    .showing-one .pill[data-kind=now] {
+        padding-left: 0;
+        color: var(--ink);
+    }
+
+    .showing-one .threaded {
+        margin-left: 18px;
+    }
+
+    .showing-one .threaded::before {
+        width: 22px;
+    }
+
+    .showing-day {
+        margin-left: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .showing-day small {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    @media (width >= 48rem) {
+        .chooser {
+            min-width: 116px;
+        }
+    }
+
+    @media (width < 48rem) {
+        .chooser {
+            flex-shrink: 1;
+            min-width: 44px;
+            padding: 0 12px;
+        }
+
+        .chooser:not([data-active]) .chooser-summary,
+        .bar:has(.bar-today.away) .chooser-summary {
+            display: none;
+        }
+
+        .bar:not(:has(.bar-today.away)) .bar-months {
+            flex-shrink: 0;
+        }
+
+        .choose {
+            inset: auto 0 0;
+            width: 100%;
+            max-width: none;
+            max-height: min(62dvh, 560px);
+            padding: 14px 12px max(10px, env(safe-area-inset-bottom));
+            border-radius: 24px 24px 0 0;
+            opacity: 1;
+            translate: 0 100%;
+        }
+
+        .choose:has(.choose-find) {
+            height: min(62dvh, 560px);
+        }
+
+        @starting-style {
+            .choose:popover-open {
+                opacity: 1;
+                translate: 0 100%;
+            }
+        }
+
+        .btn.environment {
+            --h: 42px;
+        }
+
+        .showing {
+            bottom: 12px;
+            gap: 10px;
+        }
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
