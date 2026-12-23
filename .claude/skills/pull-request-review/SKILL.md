@@ -71,8 +71,11 @@ Only when asked, including by [`full land`](../pull-request/SKILL.md#full-flow).
 The merge in step 3 doesn't work for a [stack](../pull-request/SKILL.md#stacks), and `gh stack merge` can't be told which
 commit was checked. Land one pull request at a time, from the bottom, with all four steps for each. Use this as step 3:
 
-`gh api -X PUT repos/DavidOpDeBeeck/release-calendar-as-a-service/pulls/<number>/merge-async -f merge_method=squash -f sha=<head sha> -f commit_title="<title> (#<number>)" -f commit_message=$'\n'`
+`gh api -X PUT repos/DavidOpDeBeeck/release-calendar-as-a-service/pulls/<number>/merge-async -f merge_method=squash -f sha=<head sha> -f commit_title="<title> (#<number>)" -f commit_message="<message>"`
 
+- The message says in a sentence or two what changes. Here a newline makes GitHub list the commits, too. In step 4,
+  check that only the title and the message show.
 - It also lands every open pull request below it. Check first that there are none.
 - While it answers `pending`, read `pulls/<number>/merge-async/<uuid>` with the `uuid` it gave, until it says `merged`.
-- [GitHub then rebases the next one](../pull-request/SKILL.md#stacks), so that has a new head to check.
+- [GitHub then rebases the next one](../pull-request/SKILL.md#stacks), within seconds, so that has a new head to
+  check.
