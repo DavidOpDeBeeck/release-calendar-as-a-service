@@ -9,6 +9,18 @@
         flex-direction: column;
     }
 
+    .calendar[data-layout=weeks][data-size=some] {
+        --lane-h: 25px;
+        --pill-h: 21px;
+        --pill-text: 13.5px;
+    }
+
+    .calendar[data-layout=weeks][data-size=many] {
+        --lane-h: 21px;
+        --pill-h: 18px;
+        --pill-text: 12.5px;
+    }
+
     .calendar[data-active] {
         --spare: 76px;
     }
@@ -235,7 +247,7 @@
 
     .week .pill {
         max-width: calc(100% - 6px);
-        font-size: 15px;
+        font-size: var(--pill-text, 15px);
     }
 
     .week .run[data-opens] .pill {
@@ -370,7 +382,7 @@
         .week .pill {
             min-width: 34px;
             padding: 0 7px;
-            font-size: 14px;
+            font-size: var(--pill-text, 14px);
         }
 
         .week .run:not([data-named]) .pill-name,
@@ -386,7 +398,7 @@
         .week .run[data-start] .pill {
             max-width: calc(var(--room) * 100% + 50% - 24px);
             margin-left: 2px;
-            font-size: 13px;
+            font-size: min(13px, var(--pill-text, 13px));
             letter-spacing: -.01em;
         }
 

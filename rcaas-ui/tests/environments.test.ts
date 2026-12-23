@@ -354,3 +354,55 @@ test('keeps the month readable next to a long name', async ({page, server, isMob
     expect(await january.evaluate(({scrollWidth, clientWidth}) => scrollWidth - clientWidth)).toBeLessThanOrEqual(0);
     await expect(page.getByRole('button', {name: 'Show settings'})).toBeInViewport({ratio: 1});
 });
+
+const changeLayout = async (page: Page, isMobile: boolean, to: string) => {
+    if (isMobile) await page.getByRole('button', {name: 'Show settings'}).click();
+    await page.getByRole('button', {name: to, exact: true}).click();
+    await expect(page.getByRole('dialog', {name: 'Settings'})).toBeHidden();
+};
+
+test('changes a small calendar to rows, and remembers it', async ({page, isMobile}) => {
+    await page.goto('/webshop');
+    await expect(weeks(page)).toHaveCount(5);
+    await changeLayout(page, isMobile, 'Show a row for each environment');
+    await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(3);
+    await expect(releaseOf(page, 'PRD', '120', 'Fri 15 Jan')).toBeVisible();
+    await releaseOf(page, 'PRD', '120', 'Fri 15 Jan').click();
+    await expect(month(page, 'January 2027')).toBeVisible();
+    await page.reload();
+    await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(3);
+    await page.goto('/portal');
+    await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(18);
+
+    await page.goto('/webshop');
+    await changeLayout(page, isMobile, 'Show weeks');
+    await expect(weeks(page)).toHaveCount(5);
+});
+
+test('changes many environments to weeks, and back', async ({page, isMobile}) => {
+    await page.goto('/portal');
+    await changeLayout(page, isMobile, 'Show weeks');
+    await expect(weeks(page)).toHaveCount(5);
+    await expect(releaseOf(page, 'ACC NL', '134', 'Mon 18 Jan')).toBeVisible();
+    await changeLayout(page, isMobile, 'Show a row for each environment');
+    await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(18);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('layout')))).toEqual([]);
+});
+
+test('has room for the buttons in the settings of a small phone', async ({page, isMobile}) => {
+    test.skip(!isMobile);
+    await page.setViewportSize({width: 360, height: 640});
+    await page.goto('/webshop');
+    await page.getByRole('button', {name: 'Show settings'}).click();
+    const fits = async (layout: string) => {
+        for (const name of ['Add a release', layout, 'Dark']) {
+            const button = page.getByRole('button', {name, exact: true});
+            await expect(button).toBeInViewport({ratio: 1});
+            expect((await button.boundingBox())!.height).toBeLessThan(50);
+        }
+    };
+    await fits('Show a row for each environment');
+    await page.getByRole('button', {name: 'Show a row for each environment'}).click();
+    await page.getByRole('button', {name: 'Show settings'}).click();
+    await fits('Show weeks');
+});

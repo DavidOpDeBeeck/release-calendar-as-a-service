@@ -1,9 +1,10 @@
 import {createEffect, createSignal, For, Show, useContext} from 'solid-js';
 import {COLOURS} from '../colours.ts';
 import type {createEnvironmentsNow} from '../coming.ts';
-import {Button} from '../controls/Button.tsx';
+import {Button, IconButton} from '../controls/Button.tsx';
 import {DrawerBody, keepFocusInDrawer} from '../controls/Drawer.tsx';
 import {Message} from '../controls/fields.tsx';
+import {useLayout} from '../calendar/layout.ts';
 import {useProject, type Specification} from '../project.ts';
 import {ThemeContext} from '../theme.ts';
 import Environment from './Environment.tsx';
@@ -15,6 +16,7 @@ type ReleasesProps = {
     now: ReturnType<typeof createEnvironmentsNow>;
     unfolded: Unfolded;
     latest: string;
+    close: () => void;
     add: (color: string) => void;
     reschedule: (specification: Specification) => void;
 };
@@ -22,10 +24,15 @@ type ReleasesProps = {
 export default function Releases(props: ReleasesProps) {
     const {specifications, save, saving} = useProject();
     const theme = useContext(ThemeContext);
+    const layout = useLayout();
     const [error, setError] = createSignal('');
     createEffect(specifications, keepFocusInDrawer, {defer: true});
     const short = () => specifications().length > MOST_CARDS;
     const unusedColour = () => COLOURS.find(colour => !specifications().some(({version}) => version.color === colour)) ?? COLOURS[0];
+    const changeLayout = () => {
+        layout.toggle();
+        props.close();
+    };
     const next = (index: number) => props.now.environments()[index]?.coming.find(({date}) => date > props.now.today());
 
     const change = async (to: (specifications: Specification[]) => Specification[]) => {
@@ -58,9 +65,12 @@ export default function Releases(props: ReleasesProps) {
                     </For>
                 </div>
             </DrawerBody>
-            <footer class="flex justify-between gap-2.5 border-t border-line px-6 pt-3 pb-5 max-md:px-4.5 max-md:pt-2.5 max-md:pb-[max(14px,env(safe-area-inset-bottom))]">
+            <footer class="flex justify-between gap-2.5 border-t max-md:gap-1.5 border-line px-6 pt-3 pb-5 max-md:px-4.5 max-md:pt-2.5 max-md:pb-[max(14px,env(safe-area-inset-bottom))]">
                 <Button kind="primary" icon="plus" onClick={() => !saving() && props.add(unusedColour())}>Add a release</Button>
-                <Button class="md:hidden" icon={theme.dark() ? 'sun' : 'moon'} onClick={theme.toggle}>{theme.dark() ? 'Light' : 'Dark'}</Button>
+                <Show when={specifications().length}>
+                    <Button class="ml-auto px-3! md:hidden" icon={layout.inRows() ? 'calendar-blank' : 'rows'} label={layout.inRows() ? 'Show weeks' : 'Show a row for each environment'} onClick={changeLayout}>{layout.inRows() ? 'Weeks' : 'Rows'}</Button>
+                </Show>
+                <IconButton class="md:hidden" icon={theme.dark() ? 'sun' : 'moon'} label={theme.dark() ? 'Light' : 'Dark'} onClick={theme.toggle}/>
             </footer>
         </div>
     );

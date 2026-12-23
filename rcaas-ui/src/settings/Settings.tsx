@@ -20,7 +20,7 @@ export default function Settings(props: { now: ReturnType<typeof createEnvironme
     return (
         <Drawer open={!!props.view} title={TITLES[props.view?.name ?? 'list']} close={() => props.show(undefined)}>
             <Switch fallback={
-                <Releases now={props.now} unfolded={unfolded} latest={latest()} add={color => props.show({name: 'release', color})}
+                <Releases now={props.now} unfolded={unfolded} latest={latest()} close={() => props.show(undefined)} add={color => props.show({name: 'release', color})}
                           reschedule={specification => {
                               setLatest(keyOf(specification));
                               props.show({name: 'rescheduling', specification});

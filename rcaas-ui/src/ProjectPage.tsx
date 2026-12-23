@@ -2,6 +2,7 @@ import {useParams} from '@solidjs/router';
 import {createSignal, Errored, Loading, Show, type Element} from 'solid-js';
 import Bar from './bar/Bar.tsx';
 import Calendar from './calendar/Calendar.tsx';
+import {createLayout, LayoutContext} from './calendar/layout.ts';
 import {createEnvironmentsNow} from './coming.ts';
 import {ChoiceContext, createChoice} from './environments/choice.ts';
 import Chooser from './environments/Chooser.tsx';
@@ -41,15 +42,16 @@ function Project() {
     const {project} = useProject();
     const [settings, setSettings] = createSignal<SettingsView | undefined>(undefined);
     const now = createEnvironmentsNow();
+    const choice = createChoice();
     useTitle(() => project().name);
     return (
-        <ChoiceContext value={createChoice()}>
+        <ChoiceContext value={choice}><LayoutContext value={createLayout(choice.lines)}>
             <div class="flex min-h-dvh flex-col">
                 <Bar openSettings={() => setSettings({name: 'list'})}><Chooser now={now}/></Bar>
                 <WithTrouble><Calendar/></WithTrouble>
                 <Showing now={now}/>
                 <Settings now={now} view={settings()} show={setSettings}/>
             </div>
-        </ChoiceContext>
+        </LayoutContext></ChoiceContext>
     );
 }
