@@ -1,7 +1,7 @@
-import {createSignal, For, Match, Show, Switch} from 'solid-js';
+import {createEffect, createSignal, For, Match, Show, Switch} from 'solid-js';
 import {colourOf} from '../colours.ts';
 import {Button, IconButton} from '../controls/Button.tsx';
-import {Drawer, DrawerBody} from '../controls/Drawer.tsx';
+import {Drawer, DrawerBody, keepFocusInDrawer} from '../controls/Drawer.tsx';
 import {Message} from '../controls/fields.tsx';
 import {Icon} from '../controls/Icon.tsx';
 import {formatDate} from '../dates.ts';
@@ -29,6 +29,7 @@ export default function Settings(props: { view: SettingsView | undefined; show: 
 function List(props: { show: Show }) {
     const {specifications, save, saving} = useProject();
     const [error, setError] = createSignal('');
+    createEffect(specifications, keepFocusInDrawer, {defer: true});
     const change = async (to: (specifications: Specification[]) => Specification[]) => {
         if (saving()) return;
         setError('');

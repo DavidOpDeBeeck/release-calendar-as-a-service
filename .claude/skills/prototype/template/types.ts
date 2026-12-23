@@ -23,7 +23,5 @@ export type Scene = {
 };
 
 export type Option = { id: string; note: string };
-/** `scenes`: only these, when the others don't matter for this question. */
 export type Round = { title: string; recommended: string; options: Option[]; scenes?: string[] };
-/** `today`: the date it is in every scene, so a link still shows the same next month. */
 export type Prototype = { title: string; today: string; scenes: Record<string, Scene>; rounds: Round[] };

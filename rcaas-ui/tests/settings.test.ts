@@ -81,3 +81,39 @@ test('stays closed when it’s closed while saving', async ({page, server}) => {
     await expect(releaseOf(page, 'DEMO', '8', 'Tue 19 Jan')).toBeVisible();
     await expect(page.getByRole('dialog')).toBeHidden();
 });
+
+test('keeps the drawer open when selecting text ends outside it', async ({page, isMobile}) => {
+    test.skip(isMobile, 'There is no space next to the drawer.');
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Add a release'}).click();
+    await page.getByLabel('Environment').fill('DEMO');
+    const field = (await page.getByLabel('Environment').boundingBox())!;
+    await page.mouse.move(field.x + 40, field.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(100, field.y + 10, {steps: 4});
+    await page.mouse.up();
+    await expect(page.getByLabel('Environment')).toHaveValue('DEMO');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.mouse.click(100, 300);
+    await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('keeps the focus in the settings when the last one is removed', async ({page, server}) => {
+    server.add('webshop', 'Webshop', THREE.slice(0, 1));
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Remove TST'}).press('Enter');
+    await expect(page.getByRole('article')).toHaveCount(0);
+    await expect(page.getByRole('dialog').locator(':focus')).toHaveCount(1);
+});
+
+test('opens the settings of a project with a sprint of zero days', async ({page, server}) => {
+    server.add('webshop', 'Webshop', [{...THREE[0], sprintLength: 0}, THREE[1]]);
+    await page.goto('/webshop');
+    await expect(page.getByRole('heading', {name: 'The calendar didn’t load'})).toBeVisible();
+    await page.getByRole('button', {name: 'Show settings'}).click();
+    await expect(page.getByText('since Wed 4 Nov 2026')).toBeVisible();
+    await page.getByRole('button', {name: 'Remove TST'}).click();
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await page.getByRole('button', {name: 'Close'}).click();
+    await expect(releaseOf(page, 'ACC', '121', 'Wed 6 Jan')).toBeVisible();
+});
