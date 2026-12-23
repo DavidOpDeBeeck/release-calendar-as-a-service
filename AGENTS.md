@@ -72,6 +72,8 @@ the prototypes. Fix what's broken in the React app, but don't build new things i
 
 - [brainstorm](.claude/skills/brainstorm/SKILL.md): decide together how something should look, move or work.
 - [prototype](.claude/skills/prototype/SKILL.md): options people can play side by side in a working app.
+- [smd](.claude/skills/smd/SKILL.md): read it before changing a command, query or handler, or adding an event, with
+  [how we use SMD](docs/architecture.md#how-we-use-smd).
 - [pull-request](.claude/skills/pull-request/SKILL.md): prepare, verify, update, stack or land pull requests, also for
   `full land` and `full stop`.
 - [pull-request-review](.claude/skills/pull-request-review/SKILL.md): review one, fix it or merge it.

@@ -5,5 +5,11 @@ import be.davidopdebeeck.rcaasapi.transferobject.project.ProjectTO;
 
 import java.util.Optional;
 
+import static java.util.Objects.requireNonNull;
+
 public record FindProjectByIdQuery(String projectId) implements Query<Optional<ProjectTO>> {
+
+    public FindProjectByIdQuery {
+        requireNonNull(projectId);
+    }
 }

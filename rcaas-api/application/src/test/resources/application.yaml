@@ -1,7 +1,7 @@
 spring:
   datasource:
     name: rcaas
-    url: jdbc:tc:postgresql:13:///rcaas
+    url: jdbc:tc:postgresql:17:///rcaas
     username: sa
     password: password
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
