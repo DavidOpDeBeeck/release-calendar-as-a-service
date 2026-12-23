@@ -26,6 +26,12 @@ function Week(props: Near & { days: Day[]; row: number }) {
         const next = week().findIndex(({weekday, lanes}) => weekday > after && (lanes[lane].release || lanes[lane].movedAway));
         return (next < 0 ? 7 : next) - after;
     };
+    const shownOn = (lane: number) => week().filter(({weekday, lanes}) => lanes[lane].release || lanes[lane].movedAway || (!weekday && lanes[lane].value !== undefined));
+    const namedOn = (lane: number) => {
+        const [first, ...others] = shownOn(lane);
+        const roomy = first?.weekday ? first : [first, ...others].find(day => day && daysUntilNext(lane, day.weekday) > 1);
+        return (roomy ?? first)?.weekday;
+    };
     return (
         <section class="week" aria-label={`Week of ${formatDate(week()[0].date, {day: 'numeric', month: 'long'})}`}>
             <div class="week-days">
@@ -33,9 +39,10 @@ function Week(props: Near & { days: Day[]; row: number }) {
             </div>
             <Repeat count={lanes().length}>
                 {lane => (
-                    <Line lane={lanes()[lane]} position={lane} order={props.row} tabbable={!props.row} near={props.near} setNear={props.setNear}>
+                    <Line lane={lanes()[lane]} position={lane} order={props.row} tabbable={!props.row}
+                          empty={!week().some(({lanes}) => lanes[lane].value !== undefined || lanes[lane].movedAway)} near={props.near} setNear={props.setNear}>
                         <For each={week()} keyed={({date}) => date}>
-                            {day => <Run day={day()} before={props.days[day().index - 1]} lane={lane} daysBefore={day().weekday} room={daysUntilNext(lane, day().weekday)} startsRow={!day().weekday}/>}
+                            {day => <Run day={day()} before={props.days[day().index - 1]} lane={lane} daysBefore={day().weekday} room={daysUntilNext(lane, day().weekday)} named={namedOn(lane) === day().weekday} startsRow={!day().weekday}/>}
                         </For>
                     </Line>
                 )}

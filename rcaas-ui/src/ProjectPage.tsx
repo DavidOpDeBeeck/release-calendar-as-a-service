@@ -1,5 +1,5 @@
 import {useParams} from '@solidjs/router';
-import {createSignal, Errored, Loading, Show} from 'solid-js';
+import {createSignal, Errored, Loading, Show, type Element} from 'solid-js';
 import Bar from './bar/Bar.tsx';
 import Calendar from './calendar/Calendar.tsx';
 import {createEnvironmentsNow} from './coming.ts';
@@ -20,13 +20,20 @@ function ProjectWithId(props: { id: string }) {
     const project = createProjectState(() => props.id);
     return (
         <ProjectContext value={project}>
-            <Errored fallback={(error, reset) => <Trouble error={error} again={() => {
-                project.reload();
-                reset();
-            }}/>}>
-                <Loading fallback={<Waiting/>}><Project/></Loading>
-            </Errored>
+            <WithTrouble><Loading fallback={<Waiting/>}><Project/></Loading></WithTrouble>
         </ProjectContext>
+    );
+}
+
+function WithTrouble(props: { children: Element }) {
+    const {reload} = useProject();
+    return (
+        <Errored fallback={(error, reset) => <Trouble error={error()} again={() => {
+            reload();
+            reset();
+        }}/>}>
+            {props.children}
+        </Errored>
     );
 }
 
@@ -39,9 +46,9 @@ function Project() {
         <ChoiceContext value={createChoice()}>
             <div class="flex min-h-dvh flex-col">
                 <Bar openSettings={() => setSettings({name: 'list'})}><Chooser now={now}/></Bar>
-                <Calendar/>
+                <WithTrouble><Calendar/></WithTrouble>
                 <Showing now={now}/>
-                <Settings view={settings()} show={setSettings}/>
+                <Settings now={now} view={settings()} show={setSettings}/>
             </div>
         </ChoiceContext>
     );

@@ -10,6 +10,7 @@ type LineProps = Near & {
     position: number;
     order: number;
     tabbable: boolean;
+    empty?: boolean;
     children: Element;
 };
 
@@ -22,7 +23,8 @@ export default function Line(props: LineProps) {
         closesList = false;
     };
     return (
-        <div class="lane" role="group" aria-label={name()} style={{...colourOf(props.lane.color), '--row': `${props.order}`}}
+        <div class="lane" role="group" aria-label={name()} aria-hidden={props.empty && !props.tabbable ? 'true' : undefined}
+             style={{...colourOf(props.lane.color), '--row': `${props.order}`}}
              data-position={props.position} data-pressable={choice.possible() ? '' : undefined}
              data-off={choice.shows(name()) ? undefined : ''} data-near={choice.possible() && props.near === name() ? '' : undefined}
              onPointerDown={() => closesList = !!document.querySelector(':popover-open')} onClick={press}

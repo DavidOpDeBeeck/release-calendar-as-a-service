@@ -42,7 +42,7 @@ export default function Rows(props: { days: Day[]; month: string; place: Place }
                             <Name lane={shown().lanes[position]}/>
                             <div class="runs">
                                 <For each={days()} keyed={({date}) => date}>
-                                    {day => <Run day={day()} before={props.days[day().index - 1]} lane={position} daysBefore={day().number - 1} room={1}/>}
+                                    {day => <Run day={day()} before={props.days[day().index - 1]} lane={position} daysBefore={day().number - 1} room={1} named={false}/>}
                                 </For>
                             </div>
                         </Line>
