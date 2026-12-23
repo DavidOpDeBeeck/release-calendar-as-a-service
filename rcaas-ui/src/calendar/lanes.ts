@@ -21,27 +21,32 @@ const firstDayOf = ({startDate, reschedulings}: Specification) => reschedulings
         return movesIt && to > first ? to : first;
     }, startDate);
 
-const laneOn = (day: DayTO, specifications: Specification[]) => (specification: Specification): Lane => {
-    const {version: {environment, color, value: first}, reschedulings} = specification;
+const valueOn = (day: DayTO, specification: Specification, specifications: Specification[]) => {
+    const {environment} = specification.version;
     const started = specifications.filter(each => each.version.environment === environment && firstDayOf(each) <= day.date);
-    const value = day.versions.filter(version => version.environment === environment)[started.indexOf(specification)]?.value;
-    const release = day.releases.some(({version}) => version.environment === environment && version.color === color && version.value === value);
+    return day.versions.filter(version => version.environment === environment)[started.indexOf(specification)]?.value;
+};
+
+const laneOn = (day: DayTO, specifications: Specification[], before?: DayTO) => (specification: Specification): Lane => {
+    const {version: {environment, color, value: first}, reschedulings} = specification;
+    const value = valueOn(day, specification, specifications);
+    const release = before ? value !== valueOn(before, specification, specifications) : day.releases.some(({version}) => version.environment === environment && version.color === color && version.value === value);
     const to = reschedulings.find(({from}) => from === day.date)?.to;
     return {
         environment, color, value, release,
         movedFrom: release ? reschedulings.find(({to}) => to === day.date)?.from : undefined,
-        movedAway: to && {to, value: value === undefined ? first : `${Number(value) + 1}`} || undefined,
+        movedAway: to && {to, value: value === undefined ? `${first}` : `${Number(value) + 1}`} || undefined,
         late: reschedulings.some(({from, to}) => from <= day.date && day.date < to),
     };
 };
 
-export const lanesOf = (day: DayTO, specifications: Specification[]) => specifications.map(laneOn(day, specifications));
+export const lanesOf = (day: DayTO, specifications: Specification[], before?: DayTO) => specifications.map(laneOn(day, specifications, before));
 
 export const daysOf = (calendar: CalendarTO, specifications: Specification[]) =>
-    calendar.weeks.flatMap(({days}) => days).map((day, index): Day => ({
+    calendar.weeks.flatMap(({days}) => days).map((day, index, days): Day => ({
         ...day,
         index,
         number: Number(day.date.slice(-2)),
         weekday: index % 7,
-        lanes: lanesOf(day, specifications),
+        lanes: lanesOf(day, specifications, days[index - 1]),
     }));

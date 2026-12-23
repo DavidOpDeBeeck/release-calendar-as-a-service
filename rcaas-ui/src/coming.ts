@@ -20,7 +20,9 @@ export function createEnvironmentsNow() {
     });
     const today = () => days().find(({today}) => today)!.date;
     const environments = createMemo(() => {
-        const from = days().filter(({date}) => date >= today()).map(day => ({date: day.date, lanes: lanesOf(day, specifications())}));
+        const from = days()
+            .map((day, index, days) => ({date: day.date, lanes: lanesOf(day, specifications(), days[index - 1])}))
+            .filter(({date}) => date >= today());
         return specifications().map(({version: {environment, color}}, lane): EnvironmentNow => ({
             environment,
             color,

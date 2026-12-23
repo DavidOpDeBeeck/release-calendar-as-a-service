@@ -10,7 +10,7 @@
         overscroll-behavior-x: contain;
         scroll-padding: var(--head-h) 0 var(--spare) var(--name);
         --head-h: 56px;
-        --day-w: 34px;
+        --day-w: max(34px, calc(var(--digits) * 7px + 13px));
         --name: clamp(124px, calc(var(--longest) * 7.5px + 62px), 220px);
     }
 
@@ -173,7 +173,7 @@
 
     @media (width < 48rem) {
         .rows {
-            --day-w: 32px;
+            --day-w: max(32px, calc(var(--digits) * 7px + 11px));
             --name: clamp(98px, calc(var(--longest) * 7px + 50px), 132px);
         }
 

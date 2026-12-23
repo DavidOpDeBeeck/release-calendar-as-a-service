@@ -15,6 +15,7 @@ export default function Rows(props: { days: Day[]; month: string; place: Place }
     const days = createMemo(() => props.days.filter(({otherMonth}) => !otherMonth));
     const shown = () => days().find(({today}) => today) ?? days()[0];
     const longest = () => Math.max(...shown().lanes.map(({environment}) => environment.length));
+    const digits = () => Math.max(...days()[days().length - 1].lanes.map(({value}) => value?.length ?? 0));
     let view!: HTMLElement;
 
     const aroundToday = () => {
@@ -28,7 +29,7 @@ export default function Rows(props: { days: Day[]; month: string; place: Place }
 
     return (
         <section class="rows" ref={view} aria-label={formatDate(days()[0].date, {month: 'long', year: 'numeric'})}
-                 style={{'--days': `${days().length}`, '--longest': `${longest()}`}} onScroll={keepPlace}>
+                 style={{'--days': `${days().length}`, '--longest': `${longest()}`, '--digits': `${digits()}`}} onScroll={keepPlace}>
             <div class="rows-month">
                 <div class="rows-days">
                     <span class="rows-side"/>

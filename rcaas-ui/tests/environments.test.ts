@@ -151,7 +151,7 @@ test('shows moved releases, a late first one and the same name twice in rows', a
     expect(await thread('START', 13)).toContain('repeating-linear-gradient');
 
     await expect(line('FIRST').locator('.rows-name')).toHaveText('FIRST 8');
-    await expect(line('FIRST').locator('.run').first()).toContainText('8 would be Fri 1 Jan');
+    await expect(line('FIRST').locator('.run').first()).toContainText('FIRST 8 would be Fri 1 Jan, moved to Tue 5 Jan');
     await expect(releaseOf(page, 'FIRST', '8', 'Tue 5 Jan')).toBeVisible();
     expect(await thread('FIRST', 3)).toContain('repeating-linear-gradient');
 
@@ -159,6 +159,25 @@ test('shows moved releases, a late first one and the same name twice in rows', a
     await expect(line('QA').nth(1).locator('.rows-name')).toHaveText('QA 9');
     await expect(line('QA').nth(0).getByText('on Fri 15 Jan')).toBeAttached();
     await expect(line('QA').nth(1).getByText('on Wed 13 Jan')).toBeAttached();
+});
+
+test('keeps rows apart that have the same name, version and color', async ({page, server}) => {
+    const qa = {environment: 'QA', version: 1, sprintLength: 14, color: 'blue'};
+    server.add('same', 'Same', [...THREE, {...qa, start: '2027-01-04'}, {...qa, start: '2027-01-13'}, {...qa, environment: 'DAILY', version: 12345, start: '2027-01-05', sprintLength: 1}]);
+    await page.goto('/same');
+    const rows = month(page, 'January 2027').getByRole('group', {name: 'QA'});
+    await expect(rows.nth(0).locator('.pill[data-kind=release]')).toHaveText(['QA 1', 'QA 2']);
+    await expect(rows.nth(1).locator('.pill[data-kind=release]')).toHaveText(['QA 1', 'QA 2']);
+    await expect(rows.nth(0).locator('.run').nth(12).locator('.pill')).toHaveCount(0);
+    await chooser(page).click();
+    await expect(list(page).getByRole('button', {name: 'QA'}).nth(0)).toHaveAccessibleDescription('1 next 2 Mon 18 Jan');
+    await expect(list(page).getByRole('button', {name: 'QA'}).nth(1)).toHaveAccessibleDescription('1 next 2 Wed 27 Jan');
+
+    const pills = month(page, 'January 2027').getByRole('group', {name: 'DAILY'}).locator('.pill');
+    await expect.poll(() => pills.evaluateAll(all => {
+        const boxes = all.map(pill => pill.getBoundingClientRect());
+        return boxes.slice(1).every(({left}, i) => left >= boxes[i].right);
+    })).toBe(true);
 });
 
 test('keeps the days and the names in view with more rows than fit', async ({page, server}) => {
