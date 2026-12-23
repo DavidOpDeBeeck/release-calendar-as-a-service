@@ -30,7 +30,7 @@ export const prototype: Prototype = {
       title: 'Days without a release',
       recommended: 'A',
       options: [
-        {id: 'Today', note: 'Versions when you point at a day'},
+        {id: 'Today', note: 'As it is'},
         {id: 'A', note: 'Only the releases'},
         {id: 'B', note: 'Every version, on every day'},
       ]
