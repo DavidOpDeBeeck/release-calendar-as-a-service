@@ -1,13 +1,14 @@
 import './rows.css';
 import {createMemo, createSignal, For, onSettled, Repeat} from 'solid-js';
 import {formatDate, WEEKDAYS} from '../dates.ts';
-import type {Day} from './lanes.ts';
+import type {Day, Lane} from './lanes.ts';
 import Line from './Line.tsx';
 import Run from './Run.tsx';
 
 export type Place = { month: string; left: number; top: number };
 
-const LINES_PER_STEP = 4;
+const STEPS = 4;
+const LONG_NAME = 11;
 
 export default function Rows(props: { days: Day[]; month: string; place: Place }) {
     const [near, setNear] = createSignal<string | undefined>(undefined);
@@ -36,13 +37,11 @@ export default function Rows(props: { days: Day[]; month: string; place: Place }
                 </div>
                 <Repeat count={shown().lanes.length}>
                     {position => (
-                        <Line lane={shown().lanes[position]} position={position} order={position / LINES_PER_STEP} tabbable near={near()} setNear={setNear}>
-                            <span class="rows-name" title={shown().lanes[position].environment}>
-                                <b>{shown().lanes[position].environment}</b>{' '}<span>{shown().lanes[position].value ?? '–'}</span>
-                            </span>
+                        <Line lane={shown().lanes[position]} position={position} order={STEPS * position / shown().lanes.length} tabbable near={near()} setNear={setNear}>
+                            <Name lane={shown().lanes[position]}/>
                             <div class="runs">
                                 <For each={days()} keyed={({date}) => date}>
-                                    {day => <Run day={day()} before={props.days[day().index - 1]} lane={position} daysBefore={day().number - 1}/>}
+                                    {day => <Run day={day()} before={props.days[day().index - 1]} lane={position} daysBefore={day().number - 1} room={1}/>}
                                 </For>
                             </div>
                         </Line>
@@ -52,6 +51,12 @@ export default function Rows(props: { days: Day[]; month: string; place: Place }
         </section>
     );
 }
+
+const Name = (props: { lane: Lane }) => (
+    <span class="rows-name" title={props.lane.environment} data-long={props.lane.environment.length > LONG_NAME ? '' : undefined}>
+        <b>{props.lane.environment}</b>{' '}<span>{props.lane.value ?? '–'}</span>
+    </span>
+);
 
 const DayColumn = (props: { day: Day }) => (
     <div class="rows-day" data-today={props.day.today ? '' : undefined} data-weekend={props.day.weekend ? '' : undefined} data-monday={props.day.weekday ? undefined : ''}>

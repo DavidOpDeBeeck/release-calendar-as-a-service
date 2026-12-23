@@ -10,7 +10,7 @@
         overscroll-behavior-x: contain;
         scroll-padding: var(--head-h) 0 var(--spare) var(--name);
         --head-h: 56px;
-        --day-w: 36px;
+        --day-w: 34px;
         --name: clamp(124px, calc(var(--longest) * 7.5px + 62px), 220px);
     }
 
@@ -48,7 +48,6 @@
     }
 
     .rows-day {
-        border-left: 1px solid transparent;
         background: var(--bg);
     }
 
@@ -57,7 +56,7 @@
     }
 
     .rows-day[data-monday] {
-        border-left-color: var(--line);
+        box-shadow: inset 1px 0 var(--line);
     }
 
     .rows-day[data-today] {
@@ -74,6 +73,7 @@
         height: var(--head-h);
         padding-top: 5px;
         background: inherit;
+        box-shadow: inherit;
     }
 
     .rows-strip small {
@@ -180,6 +180,15 @@
         .rows-name {
             gap: 5px;
             padding: 0 6px 0 8px;
+        }
+
+        .rows-name[data-long] b {
+            display: -webkit-box;
+            font-size: 12px;
+            line-height: 1.1;
+            white-space: normal;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
         }
 
         .rows .pill {

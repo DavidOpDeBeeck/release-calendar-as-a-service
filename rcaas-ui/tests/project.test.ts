@@ -30,13 +30,6 @@ test('only shows weeks with a day of the month', async ({page}) => {
     await expect(page.getByRole('region', {name: /^Week of/})).toHaveCount(4);
 });
 
-test('shows where a release was, and where it went', async ({page}) => {
-    await page.goto('/webshop');
-    const prd = page.getByRole('region', {name: 'Week of 11 January'}).getByRole('group', {name: 'PRD'});
-    await expect(prd.getByText('would be Wed 13 Jan')).toBeAttached();
-    await expect(prd.getByText('on Fri 15 Jan, moved from Wed 13 Jan')).toBeAttached();
-});
-
 test('adds a release that others see too', async ({page, browser, server}) => {
     await page.goto('/webshop');
     await page.getByRole('button', {name: 'Show settings'}).click();

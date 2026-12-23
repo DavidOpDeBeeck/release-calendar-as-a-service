@@ -130,6 +130,37 @@ test('shows the version on the first day of another month, and all its days', as
     await expect(tst.locator('.run')).toHaveCount(28);
 });
 
+test('shows moved releases, a late first one and the same name twice in rows', async ({page, server}) => {
+    const once = {sprintLength: 14, color: 'blue'};
+    server.add('moves', 'Moves', [
+        ...THREE,
+        {...once, environment: 'START', version: 5, start: '2027-01-12', moved: {'2027-01-12': '2027-01-15'}},
+        {...once, environment: 'FIRST', version: 7, start: '2026-12-18', moved: {'2027-01-01': '2027-01-05'}},
+        {...once, environment: 'QA', version: 1, start: '2027-01-11', moved: {'2027-01-11': '2027-01-15'}},
+        {...once, environment: 'QA', version: 9, start: '2027-01-13'},
+    ]);
+    await page.goto('/moves');
+    const line = (name: string) => month(page, 'January 2027').getByRole('group', {name, exact: true});
+    const thread = (name: string, day: number) => line(name).locator('.run').nth(day - 1).evaluate(run => getComputedStyle(run, '::before').backgroundImage);
+    await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(7);
+
+    await expect(line('START').locator('.rows-name')).toHaveText('START –');
+    await expect(line('START').locator('.pill[data-kind=gone]')).toBeVisible();
+    await expect(releaseOf(page, 'START', '5', 'Fri 15 Jan')).toBeVisible();
+    expect(await thread('START', 11)).toBe('none');
+    expect(await thread('START', 13)).toContain('repeating-linear-gradient');
+
+    await expect(line('FIRST').locator('.rows-name')).toHaveText('FIRST 8');
+    await expect(line('FIRST').locator('.run').first()).toContainText('8 would be Fri 1 Jan');
+    await expect(releaseOf(page, 'FIRST', '8', 'Tue 5 Jan')).toBeVisible();
+    expect(await thread('FIRST', 3)).toContain('repeating-linear-gradient');
+
+    await expect(line('QA').nth(0).locator('.rows-name')).toHaveText('QA –');
+    await expect(line('QA').nth(1).locator('.rows-name')).toHaveText('QA 9');
+    await expect(line('QA').nth(0).getByText('on Fri 15 Jan')).toBeAttached();
+    await expect(line('QA').nth(1).getByText('on Wed 13 Jan')).toBeAttached();
+});
+
 test('keeps the days and the names in view with more rows than fit', async ({page, server}) => {
     const forty = Array.from({length: 40}, (_, i) => ({...EIGHTEEN[i % 18], environment: `E${i + 1}`}));
     server.add('forty', 'Forty', forty);

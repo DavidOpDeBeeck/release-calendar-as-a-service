@@ -205,11 +205,17 @@
         border-radius: 99px 0 0 99px;
     }
 
-    .run[data-on][data-late]::before {
+    .run[data-late]::before {
+        background: repeating-linear-gradient(90deg, var(--v) 0 7px, transparent 7px 12px);
+    }
+
+    .run[data-from]::before {
+        left: 50%;
         background: repeating-linear-gradient(90deg, var(--v) 0 7px, transparent 7px 12px);
     }
 
     .run[data-on][data-from]::before {
+        left: 0;
         background: linear-gradient(90deg, var(--thread) 50%, transparent 50%), repeating-linear-gradient(90deg, var(--v) 0 7px, transparent 7px 12px);
     }
 
@@ -218,7 +224,9 @@
     }
 
     .run[data-start] {
-        justify-items: start;
+        display: flex;
+        gap: 6px;
+        justify-content: start;
     }
 
     .run .pill {
@@ -226,7 +234,18 @@
     }
 
     .week .pill {
+        max-width: calc(100% - 6px);
         font-size: 15px;
+    }
+
+    .week .run[data-start] .pill {
+        max-width: calc(var(--room) * 100% - 26px);
+    }
+
+    .run .pill-name {
+        overflow: hidden;
+        line-height: 1.3;
+        text-overflow: ellipsis;
     }
 
     .run .pill[data-kind=release] {
@@ -319,13 +338,19 @@
             font-size: 14px;
         }
 
-        .week .run:not([data-start]) .pill-name {
+        .week .run:not([data-named]) .pill-name,
+        .week .run[data-start] .pill[data-kind=now] + .pill[data-kind=gone] {
             display: none;
         }
 
-        .week .run[data-start] .pill {
-            margin-left: 2px;
+        .week .run[data-named] .pill {
+            gap: .2em;
             padding: 0 4px;
+        }
+
+        .week .run[data-start] .pill {
+            max-width: calc(var(--room) * 100% + 50% - 24px);
+            margin-left: 2px;
             font-size: 13px;
             letter-spacing: -.01em;
         }

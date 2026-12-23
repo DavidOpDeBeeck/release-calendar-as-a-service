@@ -22,6 +22,10 @@ const weekOf = (days: Day[], row: number) => days.slice(row * 7, row * 7 + 7);
 function Week(props: Near & { days: Day[]; row: number }) {
     const week = createMemo(() => weekOf(props.days, props.row));
     const lanes = () => week()[0].lanes;
+    const daysUntilNext = (lane: number, after: number) => {
+        const next = week().findIndex(({weekday, lanes}) => weekday > after && (lanes[lane].release || lanes[lane].movedAway));
+        return (next < 0 ? 7 : next) - after;
+    };
     return (
         <section class="week" aria-label={`Week of ${formatDate(week()[0].date, {day: 'numeric', month: 'long'})}`}>
             <div class="week-days">
@@ -31,7 +35,7 @@ function Week(props: Near & { days: Day[]; row: number }) {
                 {lane => (
                     <Line lane={lanes()[lane]} position={lane} order={props.row} tabbable={!props.row} near={props.near} setNear={props.setNear}>
                         <For each={week()} keyed={({date}) => date}>
-                            {day => <Run day={day()} before={props.days[day().index - 1]} lane={lane} daysBefore={day().weekday} startsRow={!day().weekday}/>}
+                            {day => <Run day={day()} before={props.days[day().index - 1]} lane={lane} daysBefore={day().weekday} room={daysUntilNext(lane, day().weekday)} startsRow={!day().weekday}/>}
                         </For>
                     </Line>
                 )}

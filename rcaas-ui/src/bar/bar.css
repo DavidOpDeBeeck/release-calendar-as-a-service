@@ -102,6 +102,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .bar-months[data-loading] .bar-month {
-        animation: breathe 1.6s ease-in-out infinite !important;
+        animation: none;
+        opacity: .6;
     }
 }
