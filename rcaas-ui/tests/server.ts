@@ -30,10 +30,10 @@ export class InventedServer {
             name,
             specifications: releases.map(({environment, version, color, start, sprintLength, moved}) => ({
                 sprintBased: {
-                    version: {environment, value: String(version), color},
+                    version: {environment, value: version, color},
                     startDate: start,
                     sprintLength,
-                    reschedulings: Object.entries(moved ?? {}).map(([from, to]) => ({from, to})),
+                    reschedulings: merged(Object.entries(moved ?? {}).map(([from, to]) => ({from, to}))),
                 }
             })),
         });
@@ -66,14 +66,20 @@ export class InventedServer {
         }
         if (method === 'PUT') {
             if (!project) return BROKEN;
-            const specifications = sent.specifications.map(({sprintBased}) => ({sprintBased: {...sprintBased, sprintLength: Number(sprintBased.sprintLength)}}));
+            const specifications = sent.specifications.map(({sprintBased}) => ({
+                sprintBased: {...sprintBased, version: {...sprintBased.version, value: Number(sprintBased.version.value)}, sprintLength: Number(sprintBased.sprintLength)}
+            }));
             const wrong = specifications.map(({sprintBased}) => whatsWrong(sprintBased)).find(Boolean);
             if (wrong) return refused(wrong);
             if (sent.name == null) return refused('PROJECT_NAME_SHOULD_NOT_BE_NULL');
-            this.projects.set(projectId, {projectId, name: sent.name, specifications});
+            this.projects.set(projectId, {
+                projectId, name: sent.name,
+                specifications: specifications.map(({sprintBased}) => ({sprintBased: {...sprintBased, reschedulings: merged(sprintBased.reschedulings)}})),
+            });
             return [200, {projectId}];
         }
         if (!project) return [404];
+        if (part === 'calendar' && project.specifications.some(({sprintBased}) => sprintBased.sprintLength === 0)) return BROKEN;
         return [200, part === 'calendar' ? calendarOf(project, searchParams.get('yearMonth')!, this.today) : project];
     }
 }
@@ -112,7 +118,7 @@ function versionOn({version, startDate, sprintLength}: Specification, moved: Per
     while (moved.some(({from, to}) => day >= from && day < to)) day--;
     if (day < dayOf(startDate)) return undefined;
     const skipped = moved.filter(({to}) => day >= to).reduce((sum, {from, to}) => sum + Math.floor((to - from) / sprintLength), 0);
-    return Number(version.value) + Math.floor((day - dayOf(startDate)) / sprintLength) - skipped;
+    return version.value + Math.floor((day - dayOf(startDate)) / sprintLength) - skipped;
 }
 
 function releaseOn(specification: Specification, moved: Period[], day: number) {
@@ -129,6 +135,8 @@ function periodsOf(reschedulings: Rescheduling[]) {
     }
     return periods;
 }
+
+const merged = (reschedulings: Rescheduling[]) => periodsOf(reschedulings).map(({from, to}) => ({from: dateOf(from), to: dateOf(to)}));
 
 export function whatsWrong(specification: Specification) {
     if (specification.reschedulings.some(({from, to}) => from >= to)) return 'FROM_DATE_SHOULD_BE_BEFORE_TO_DATE';

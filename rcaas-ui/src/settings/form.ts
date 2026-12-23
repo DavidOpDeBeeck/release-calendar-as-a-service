@@ -1,14 +1,20 @@
-import {createSignal} from 'solid-js';
+import {createSignal, onCleanup} from 'solid-js';
 
-export function createForm<Name extends string>(first: Record<Name, string>, missingSentences: Record<NoInfer<Name>, string>, send: (values: Record<Name, string>) => Promise<void>) {
-    const [values, setValues] = createSignal<Record<Name, string>>(() => first);
+type Values<Name extends string> = Record<Name, string>;
+type Problems<Name extends string> = Partial<Record<Name, string>>;
+
+export function createForm<Name extends string>(first: Values<Name>, problemsOf: (values: Values<NoInfer<Name>>) => Problems<NoInfer<Name>>, send: (values: Values<Name>) => Promise<() => void>) {
+    const [values, setValues] = createSignal<Values<Name>>(() => first);
     const [checked, setChecked] = createSignal(false);
     const [busy, setBusy] = createSignal(false);
     const [error, setError] = createSignal('');
-    const empty = (name: Name) => !values()[name].trim();
+    let left = false;
+    onCleanup(() => {
+        left = true;
+    });
     return {
         values, busy, error,
-        missing: (name: Name) => checked() && empty(name) ? missingSentences[name] : undefined,
+        problem: (name: Name): string | undefined => checked() ? problemsOf(values())[name] : undefined,
         write: (name: Name) => (to: string) => void setValues(values => ({...values, [name]: to})),
         submit: async (event: SubmitEvent) => {
             event.preventDefault();
@@ -16,15 +22,18 @@ export function createForm<Name extends string>(first: Record<Name, string>, mis
             const form = event.currentTarget as HTMLFormElement;
             setChecked(true);
             setError('');
-            if ((Object.keys(first) as Name[]).some(empty)) {
+            if (Object.values(problemsOf(values())).some(Boolean)) {
                 setTimeout(() => form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
                 return;
             }
             setBusy(true);
-            await send(values()).catch(error => {
-                setError(error.message);
+            try {
+                const done = await send(values());
+                if (!left) done();
+            } catch (error) {
+                setError((error as Error).message);
                 setBusy(false);
-            });
+            }
         }
     };
 }

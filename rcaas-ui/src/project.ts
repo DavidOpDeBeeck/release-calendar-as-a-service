@@ -1,4 +1,4 @@
-import {createContext, createMemo, createSignal, isPending, latest, refresh, useContext} from 'solid-js';
+import {createContext, createMemo, createSignal, flush, isPending, latest, refresh, resolve, useContext} from 'solid-js';
 import {findCalendar, findProject, updateProject} from './api.ts';
 import type {SprintBasedReleaseSpecificationTO} from './domain/ReleaseTO.ts';
 import {YearMonth} from './domain/YearMonth.ts';
@@ -16,6 +16,8 @@ export function createProjectState(id: () => string) {
     const calendar = createMemo(() => findCalendar(id(), month().toFormattedString()));
     const specifications = createMemo(() => project().specifications.map(({sprintBased}) => sprintBased));
 
+    const [saving, setSaving] = createSignal(false);
+
     const reload = () => {
         refresh(project);
         refresh(calendar);
@@ -26,6 +28,7 @@ export function createProjectState(id: () => string) {
         calendar,
         specifications,
         reload,
+        saving,
         month: () => latest(month),
         isThisMonth: () => month().toFormattedString() === thisMonth().toFormattedString(),
         loadingMonth: () => isPending(() => calendar()),
@@ -36,11 +39,18 @@ export function createProjectState(id: () => string) {
             setMonth(month => month.toFormattedString() === now.toFormattedString() ? month : now);
         },
         save: async (change: (specifications: Specification[]) => Specification[]) => {
-            await updateProject(id(), {
-                name: project().name,
-                specifications: change(specifications()).map(sprintBased => ({sprintBased}))
-            });
-            reload();
+            setSaving(true);
+            flush();
+            try {
+                await updateProject(id(), {
+                    name: project().name,
+                    specifications: change(specifications()).map(sprintBased => ({sprintBased}))
+                });
+                reload();
+                await resolve(project);
+            } finally {
+                setSaving(false);
+            }
         },
     };
 }
