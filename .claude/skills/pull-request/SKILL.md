@@ -123,8 +123,9 @@ Make the stack on GitHub with `gh stack link <number> <number>`, lowest first, a
   A stack has one Test Drive preview, which runs the top pull request.
 - `gh stack sync`, `rebase` and `modify` rewrite pushed branches. Don't use them.
 - Merging a pull request also lands everything below it. If the person didn't ask for those too, stop and ask.
-- After the parent lands, merge `origin/master` into the child and retarget with `gh pr edit <number> --base master`
-  if GitHub didn't. [Check and push](#before-pushing) each update.
+- After the parent lands, GitHub rebases the child onto `master`, pushes that and retargets it. With nothing unpushed of
+  your own, take it over with `git fetch` and `git reset --hard origin/<branch>`. If GitHub didn't, merge `origin/master`
+  into the child and retarget with `gh pr edit <number> --base master`. [Check and push](#before-pushing) each update.
 
 ## Several in order
 

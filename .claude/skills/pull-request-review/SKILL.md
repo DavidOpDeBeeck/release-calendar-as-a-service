@@ -64,5 +64,13 @@ Only when asked, including by [`full land`](../pull-request/SKILL.md#full-flow).
    `gh api -X PUT repos/DavidOpDeBeeck/release-calendar-as-a-service/pulls/<number>/merge -f merge_method=squash -f sha=<head sha> -f commit_title="<title> (#<number>)" -f commit_message=$'\n'`.
 4. Run `git fetch origin master` and check that `git log -1 --format=%B origin/master` shows only the title.
 
-For a pull request in a [stack](../pull-request/SKILL.md#stacks), do steps 1 and 2 for it and for each one below it.
-Check that none is a draft, then run `gh stack merge <number> --squash --yes` instead of step 3.
+### In a stack
+
+The merge in step 3 doesn't work for a [stack](../pull-request/SKILL.md#stacks), and `gh stack merge` can't be told which
+commit was checked. Land one pull request at a time, from the bottom, with all four steps for each. Use this as step 3:
+
+`gh api -X PUT repos/DavidOpDeBeeck/release-calendar-as-a-service/pulls/<number>/merge-async -f merge_method=squash -f sha=<head sha> -f commit_title="<title> (#<number>)" -f commit_message=$'\n'`
+
+- It also lands every open pull request below it. Check first that there are none.
+- While it answers `pending`, read `pulls/<number>/merge-async/<uuid>` with the `uuid` it gave, until it says `merged`.
+- [GitHub then rebases the next one](../pull-request/SKILL.md#stacks), so that has a new head to check.
