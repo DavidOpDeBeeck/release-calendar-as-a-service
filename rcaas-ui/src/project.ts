@@ -13,16 +13,20 @@ export function createProjectState(id: () => string) {
     const calendar = createMemo(() => findCalendar(id(), month().toFormattedString()));
     const specifications = createMemo(() => project().specifications.map(({sprintBased}) => sprintBased));
 
+    const [saves, setSaves] = createSignal(0);
+
     const reload = () => {
         refresh(project);
         refresh(calendar);
     };
 
     return {
+        id,
         project,
         calendar,
         specifications,
         reload,
+        saves,
         month: () => latest(month),
         isThisMonth: () => month().toFormattedString() === thisMonth().toFormattedString(),
         loadingMonth: () => isPending(() => calendar()),
@@ -37,6 +41,7 @@ export function createProjectState(id: () => string) {
                 name: project().name,
                 specifications: change(specifications()).map(sprintBased => ({sprintBased}))
             });
+            setSaves(saves => saves + 1);
             reload();
         },
     };
