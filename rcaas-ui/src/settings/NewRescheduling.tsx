@@ -48,10 +48,11 @@ function Form(props: NewReschedulingProps & { coming: Coming[] }) {
         return props.done;
     });
     const version = () => coming.find(({date}) => date === form.values().from)?.value ?? '?';
+    const becomesOne = () => specification.reschedulings.some(({from, to}) => from <= addDays(form.values().to, 1)! && form.values().from <= addDays(to, 1)!);
     const later = () => daysBetween(form.values().from, form.values().to);
     const stops = (): Stop[] => [
         {kind: 'gone', environment, version: version(), says: dayOr(form.values().from, 'From')},
-        {kind: 'release', version: version(), says: dayOr(form.values().to, 'New day')},
+        {kind: 'release', version: becomesOne() ? '?' : version(), says: dayOr(form.values().to, 'New day')},
     ];
     return (
         <form class="view flex min-h-0 flex-1 flex-col" onSubmit={form.submit} novalidate>
