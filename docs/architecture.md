@@ -85,6 +85,7 @@ listed in `master.xml`.
 | `controls` | Buttons, fields, the drawer, icons and the pill that a version is in |
 | `api.ts` | Every request to the server, and the sentences for its messages |
 | `project.ts` | The project and month on the page, and saving a change |
+| `coming.ts` | What each environment has in use today, and its releases in this month and the next |
 | `calendar/lanes.ts` | The environments on each day, put together from the calendar and the project |
 | `domain` | The types of what the server sends, and `YearMonth` |
 

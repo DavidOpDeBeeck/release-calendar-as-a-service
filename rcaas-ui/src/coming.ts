@@ -19,7 +19,7 @@ export function createEnvironmentsNow() {
         const [now, after] = await Promise.all([daysOf(id(), month), daysOf(id(), month.next())]);
         return [...now, ...after.filter(({date}) => date > now[now.length - 1].date)];
     });
-    const today = () => days().find(({today}) => today)!.date;
+    const today = () => (days().find(({today}) => today) ?? days().find(({otherMonth}) => !otherMonth))!.date;
     const environments = createMemo(() => {
         const from = days()
             .map((day, i, all) => ({date: day.date, lanes: lanesOf(day, specifications(), all[i - 1])}))
@@ -33,3 +33,6 @@ export function createEnvironmentsNow() {
     });
     return {today, environments};
 }
+export type EnvironmentsNow = ReturnType<typeof createEnvironmentsNow>;
+
+export const nextOf = (environment: EnvironmentNow | undefined, today: string) => environment?.coming.find(({date}) => date > today);

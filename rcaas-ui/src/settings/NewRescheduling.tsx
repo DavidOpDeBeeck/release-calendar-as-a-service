@@ -1,6 +1,6 @@
 import {Errored, For, Loading, Show, untrack} from 'solid-js';
 import {colourOf} from '../colours.ts';
-import type {Coming, createEnvironmentsNow} from '../coming.ts';
+import type {Coming, EnvironmentsNow} from '../coming.ts';
 import {DrawerBody, FormFoot} from '../controls/Drawer.tsx';
 import {DateField, Message} from '../controls/fields.tsx';
 import {Pill} from '../controls/Pill.tsx';
@@ -23,7 +23,7 @@ const indexOf = (all: Specification[], specification: Specification) => all.find
 
 type NewReschedulingProps = { specification: Specification; done: () => void };
 
-export default function NewRescheduling(props: NewReschedulingProps & { now: ReturnType<typeof createEnvironmentsNow> }) {
+export default function NewRescheduling(props: NewReschedulingProps & { now: EnvironmentsNow }) {
     const {specifications} = useProject();
     return (
         <Errored fallback={<Form specification={props.specification} done={props.done} coming={[]}/>}>

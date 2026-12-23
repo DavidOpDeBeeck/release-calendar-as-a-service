@@ -31,8 +31,8 @@ export const keepFocusInDrawer = () => {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>('dialog[open] [autofocus]')?.focus();
 };
 
-export const DrawerBody = (props: { busy?: boolean; children: Element }) => (
-    <div aria-busy={props.busy ? 'true' : undefined} class="drawer-body flex min-h-0 flex-1 flex-col gap-5 overflow-auto overscroll-contain px-6 pt-1 pb-6 max-md:px-4.5 max-md:pb-5 transition-opacity aria-busy:opacity-50 aria-busy:delay-300">{props.children}</div>
+export const DrawerBody = (props: { ref?: HTMLDivElement; busy?: boolean; children: Element }) => (
+    <div ref={props.ref} aria-busy={props.busy ? 'true' : undefined} class="drawer-body flex min-h-0 flex-1 flex-col gap-5 overflow-auto overscroll-contain px-6 pt-1 pb-6 max-md:px-4.5 max-md:pb-5 transition-opacity aria-busy:opacity-50 aria-busy:delay-300">{props.children}</div>
 );
 
 export const FormFoot = (props: { send: string; busy: boolean; cancel: () => void }) => (

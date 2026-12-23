@@ -15,13 +15,18 @@ export default function Settings(props: { view: SettingsView | undefined; show: 
     const now = createEnvironmentsNow();
     const unfolded = createUnfolded();
     const [latest, setLatest] = createSignal('');
+    const place = {top: 0};
     const toList = () => props.show({name: 'list'});
     const release = () => props.view?.name === 'release' ? props.view : undefined;
     const rescheduling = () => props.view?.name === 'rescheduling' ? props.view : undefined;
     return (
         <Drawer open={!!props.view} title={TITLES[props.view?.name ?? 'list']} close={() => props.show(undefined)}>
             <Switch fallback={
-                <Releases now={now} unfolded={unfolded} latest={latest()} add={color => props.show({name: 'release', color})}
+                <Releases now={now} unfolded={unfolded} latest={latest()} place={place}
+                          add={color => {
+                              setLatest('');
+                              props.show({name: 'release', color});
+                          }}
                           reschedule={specification => {
                               setLatest(keyOf(specification));
                               props.show({name: 'rescheduling', specification});
