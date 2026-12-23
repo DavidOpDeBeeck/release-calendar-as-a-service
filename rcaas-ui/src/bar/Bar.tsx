@@ -24,11 +24,20 @@ export default function Bar(props: { openSettings: () => void; children: Element
     );
 }
 
+const scrollsOn = (target: HTMLElement, {key, repeat}: KeyboardEvent) => {
+    const view = target.closest?.('.rows');
+    if (!view) return false;
+    const most = view.scrollWidth - view.clientWidth;
+    if (most <= 1) return false;
+    return repeat || (key === 'ArrowLeft' ? view.scrollLeft > 1 : view.scrollLeft < most - 1);
+};
+
 function Months() {
     const {month, previousMonth, nextMonth, loadingMonth} = useProject();
     onSettled(() => {
         const press = (event: KeyboardEvent) => {
             if (event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement).closest?.('input') || document.querySelector('dialog[open]')) return;
+            if (scrollsOn(event.target as HTMLElement, event)) return;
             if (event.key === 'ArrowLeft') previousMonth();
             if (event.key === 'ArrowRight') nextMonth();
         };

@@ -287,3 +287,70 @@ test('fits the bar on a small phone', async ({page, isMobile}) => {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
+
+test('goes sideways through the days by keyboard before it goes to the next month', async ({page, isMobile}) => {
+    test.skip(isMobile);
+    await page.setViewportSize({width: 600, height: 700});
+    await page.goto('/portal');
+    const january = month(page, 'January 2027');
+    await january.evaluate(view => view.scrollTo({left: 0}));
+    await page.getByRole('button', {name: 'Only TST'}).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => january.evaluate(({scrollLeft}) => scrollLeft)).toBeGreaterThan(20);
+    await expect(january).toBeVisible();
+    await january.evaluate(view => view.scrollTo({left: view.scrollWidth}));
+    await page.keyboard.press('ArrowRight');
+    await expect(month(page, 'February 2027')).toBeVisible();
+});
+
+test('comes back to the row you were on, also far down', async ({page, server, isMobile}) => {
+    test.skip(isMobile);
+    server.add('forty', 'Forty', Array.from({length: 40}, (_, i) => ({...EIGHTEEN[i % 18], environment: `E${i + 1}`})));
+    await page.goto('/forty');
+    await chooser(page).click();
+    await page.getByLabel('Find an environment').fill('E40');
+    await pick(page, 'E40');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', {name: 'All instead of E40'}).first().focus();
+    await page.keyboard.press('Escape');
+    const button = page.getByRole('button', {name: 'Only E40'});
+    await expect(button).toBeFocused();
+    await expect(button).toBeInViewport({ratio: 1});
+});
+
+test('chooses nothing where an environment isn’t there yet', async ({page, server}) => {
+    server.add('later', 'Later', [THREE[0], {environment: 'DEMO', version: 1, start: '2027-01-13', sprintLength: 14, color: 'pink'}]);
+    await page.goto('/later');
+    await expect(releaseOf(page, 'DEMO', '1', 'Wed 13 Jan')).toBeVisible();
+    const empty = weeks(page).first().locator('.lane').nth(1);
+    await empty.click({position: {x: 100, y: 10}});
+    await expect(chooser(page)).toHaveAccessibleName('Choose environments, All 2');
+    await expect(empty.getByRole('button', {includeHidden: true})).toHaveCount(0);
+    await expect(weeks(page).nth(2).getByRole('button', {name: 'Only DEMO'})).toHaveAttribute('tabindex', '0');
+});
+
+test('forgets a choice that is all there is', async ({page, server}) => {
+    await page.goto('/webshop');
+    await chooser(page).click();
+    await pick(page, 'TST');
+    await page.keyboard.press('Escape');
+    server.add('webshop', 'Webshop', THREE.slice(0, 1));
+    await page.getByRole('button', {name: 'Go to next month'}).click();
+    await expect(chooser(page)).toHaveCount(0);
+    server.add('webshop', 'Webshop', THREE);
+    await page.getByRole('button', {name: 'Go to next month'}).click();
+    await expect(chooser(page)).toHaveAccessibleName('Choose environments, All 3');
+});
+
+test('keeps the month readable next to a long name', async ({page, server, isMobile}) => {
+    test.skip(!isMobile);
+    await page.setViewportSize({width: 360, height: 640});
+    server.add('long', 'Long', [...THREE, {...THREE[0], environment: 'Production Belgium Region 1'}]);
+    await page.goto('/long');
+    await chooser(page).click();
+    await pick(page, 'Production Belgium Region 1');
+    await page.keyboard.press('Escape');
+    const january = page.getByText('January 2027');
+    expect(await january.evaluate(({scrollWidth, clientWidth}) => scrollWidth - clientWidth)).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('button', {name: 'Show settings'})).toBeInViewport({ratio: 1});
+});
