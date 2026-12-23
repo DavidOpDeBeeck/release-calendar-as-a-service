@@ -1,7 +1,8 @@
 import {createSignal} from 'solid-js';
 import type {Specification} from '../project.ts';
 
-export const keyOf = ({version, startDate}: Specification) => `${version.environment} ${startDate}`;
+export const keyOf = ({version: {environment, value, color}, startDate, sprintLength}: Specification) =>
+    [environment, value, color, startDate, sprintLength].join(' ');
 
 export function createUnfolded() {
     const [keys, setKeys] = createSignal<string[]>([]);

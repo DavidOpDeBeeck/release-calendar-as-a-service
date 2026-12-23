@@ -56,6 +56,6 @@
         min-height: 1lh;
         color: var(--muted);
         font-size: 14px;
-        white-space: nowrap;
+        text-wrap: balance;
     }
 }
