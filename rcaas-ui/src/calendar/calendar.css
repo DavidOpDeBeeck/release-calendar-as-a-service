@@ -361,6 +361,16 @@
             max-width: calc(var(--room) * 100% + 50% - 24px);
         }
 
+        .week .run[data-leads] {
+            display: flex;
+            justify-content: start;
+        }
+
+        .week .run[data-leads] .pill {
+            max-width: calc(var(--room) * 100% + 50% - 24px);
+            margin-left: 3px;
+        }
+
         .week .run[data-opens][data-tight] {
             display: flex;
             justify-content: end;

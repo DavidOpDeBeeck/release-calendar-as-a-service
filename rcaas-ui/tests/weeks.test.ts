@@ -92,11 +92,18 @@ for (const width of [360, 800, 1280]) {
 
 test('says which environment it is where a line starts, also on a phone', async ({page, server}) => {
     await page.setViewportSize({width: 360, height: 700});
-    server.add('webshop', 'Webshop', [every('DEMO', 12345, '2027-01-13', 14), every('LAST', 123, '2027-01-17', 14), every('DAILY', 123, '2027-01-12', 1)]);
+    server.add('webshop', 'Webshop', [every('DEMO', 12345, '2027-01-13', 14), every('LAST', 123, '2027-01-17', 14), every('DAILY', 123, '2027-01-12', 1), every('STAGING', 44, '2027-01-05', 7)]);
     await page.goto('/webshop');
-    for (const environment of ['DEMO', 'LAST', 'DAILY']) {
-        const name = lanesOf(page, '11 January', environment).locator('.pill-name').first();
+    for (const environment of ['DEMO', 'LAST', 'DAILY', 'STAGING']) {
+        const name = lanesOf(page, '11 January', environment).locator('[data-named] .pill-name');
         await expect(name).toBeVisible();
         expect(await name.evaluate(({scrollWidth, clientWidth}) => scrollWidth - clientWidth)).toBeLessThanOrEqual(1);
     }
+});
+
+test('starts a line only where the environment starts', async ({page, server}) => {
+    server.add('webshop', 'Webshop', [every('ACC', 1, '2026-12-21', 7), every('DEMO', 1, '2027-01-11', 7)]);
+    await page.goto('/webshop');
+    await expect(lanesOf(page, '28 December', 'ACC').locator('.run').first()).not.toHaveAttribute('data-first');
+    await expect(lanesOf(page, '11 January', 'DEMO').locator('.run').first()).toHaveAttribute('data-first');
 });

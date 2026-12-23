@@ -9,6 +9,7 @@ type RunProps = {
     lane: number;
     daysBefore: number;
     room: number;
+    named: boolean;
     startsRow?: boolean;
 };
 
@@ -18,6 +19,7 @@ export default function Run(props: RunProps) {
     const lane = createMemo(() => props.day.lanes[props.lane]);
     const inUse = () => props.startsRow && lane().value !== undefined && !lane().release;
     const starts = () => !props.before?.lanes[props.lane]?.value;
+    const opens = () => props.named && !props.startsRow && starts();
     const free = () => Math.min(props.day.weekday, props.room - 1);
     const slid = () => lane().movedFrom ? Math.min(daysBetween(lane().movedFrom!, props.day.date), props.daysBefore) : 0;
     const moved = () => lane().movedFrom ? `moved from ${formatDate(lane().movedFrom!)}`
@@ -25,11 +27,11 @@ export default function Run(props: RunProps) {
     const title = () => [`${lane().environment} ${lane().value ?? ''}`.trim(), moved()].filter(Boolean).join(', ');
     return (
         <span class="run" title={title()} style={{'--slid': `${slid()}`, '--room': `${props.room}`, '--free': `${free()}`, '--back': `${props.day.weekday}`}}
-              data-on={flag(lane().value)} data-first={flag(lane().release && starts() && !lane().movedFrom)}
+              data-on={flag(lane().value)} data-first={flag(lane().first && !lane().movedFrom)}
               data-late={flag(lane().late)} data-from={flag(lane().movedAway)}
               data-other={flag(props.day.otherMonth)} data-slid={flag(slid())}
-              data-start={flag(props.startsRow)} data-named={flag(props.startsRow || starts())}
-              data-opens={flag(!props.startsRow && starts())} data-tight={flag(props.room === 1)}>
+              data-start={flag(props.startsRow)} data-named={flag(props.named)}
+              data-opens={flag(opens())} data-leads={flag(props.named && !props.startsRow && !opens())} data-tight={flag(props.room === 1)}>
             <Show when={inUse()}>
                 <Pill kind="now" environment={lane().environment} version={lane().value}/>
             </Show>

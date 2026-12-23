@@ -82,6 +82,7 @@ test('removes an environment', async ({page}) => {
     await page.getByRole('button', {name: 'Remove ACC'}).click();
     await expect(page.getByRole('heading', {name: 'ACC'})).toBeHidden();
     await expect(page.getByRole('group', {name: 'ACC', includeHidden: true})).toHaveCount(0);
+    await expect(releaseOf(page, 'PRD', '120', 'Fri 15 Jan')).toBeVisible();
 });
 
 test('is light or dark, and remembers it', async ({page}) => {
@@ -100,4 +101,15 @@ test('says so when a calendar isn’t there', async ({page, server}) => {
     server.add('gone', 'Back again', THREE);
     await page.getByRole('button', {name: 'Try again'}).click();
     await expect(page.getByRole('heading', {name: 'Back again'})).toBeVisible();
+});
+
+test('goes back to this month and keeps the keyboard in the bar', async ({page}) => {
+    await page.setViewportSize({width: 360, height: 700});
+    await page.goto('/webshop');
+    for (let i = 0; i < 8; i++) await page.getByRole('button', {name: 'Go to next month'}).click();
+    await expect(page.getByText('September 2027')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await page.getByRole('button', {name: 'Today'}).press('Enter');
+    await expect(page.getByText('January 2027')).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Go to previous month'})).toBeFocused();
 });

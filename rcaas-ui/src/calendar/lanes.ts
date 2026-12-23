@@ -6,6 +6,7 @@ export type Lane = {
     color: string;
     value?: string;
     release: boolean;
+    first: boolean;
     movedFrom?: string;
     movedAway?: { to: string; value: string };
     late: boolean;
@@ -34,6 +35,7 @@ const laneOn = (day: DayTO, specifications: Specification[], before?: DayTO) => 
     const to = reschedulings.find(({from}) => from === day.date)?.to;
     return {
         environment, color, value, release,
+        first: day.date === firstDayOf(specification),
         movedFrom: release ? reschedulings.find(({to}) => to === day.date)?.from : undefined,
         movedAway: to && {to, value: value === undefined ? `${first}` : `${Number(value) + 1}`} || undefined,
         late: reschedulings.some(({from, to}) => from <= day.date && day.date < to),
