@@ -1,6 +1,6 @@
-import {createEffect, createSignal, For, Show, useContext} from 'solid-js';
+import {createEffect, createSignal, For, onSettled, Show, useContext} from 'solid-js';
 import {COLOURS} from '../colours.ts';
-import type {createEnvironmentsNow} from '../coming.ts';
+import {nextOf, type EnvironmentsNow} from '../coming.ts';
 import {Button, IconButton} from '../controls/Button.tsx';
 import {DrawerBody, keepFocusInDrawer} from '../controls/Drawer.tsx';
 import {Message} from '../controls/fields.tsx';
@@ -13,10 +13,11 @@ import {keyOf, type Unfolded} from './unfolded.ts';
 const MOST_CARDS = 5;
 
 type ReleasesProps = {
-    now: ReturnType<typeof createEnvironmentsNow>;
+    now: EnvironmentsNow;
     unfolded: Unfolded;
     latest: string;
     close: () => void;
+    place: { top: number };
     add: (color: string) => void;
     reschedule: (specification: Specification) => void;
 };
@@ -27,13 +28,22 @@ export default function Releases(props: ReleasesProps) {
     const layout = useLayout();
     const [error, setError] = createSignal('');
     createEffect(specifications, keepFocusInDrawer, {defer: true});
+    let body!: HTMLDivElement;
+    onSettled(() => {
+        if (!props.latest) body.scrollTop = props.place.top;
+    });
+    const add = () => {
+        if (saving()) return;
+        props.place.top = body.scrollTop;
+        props.add(unusedColour());
+    };
     const short = () => specifications().length > MOST_CARDS;
     const unusedColour = () => COLOURS.find(colour => !specifications().some(({version}) => version.color === colour)) ?? COLOURS[0];
     const changeLayout = () => {
         layout.toggle();
         props.close();
     };
-    const next = (index: number) => props.now.environments()[index]?.coming.find(({date}) => date > props.now.today());
+    const next = (index: number) => nextOf(props.now.environments()[index], props.now.today());
 
     const change = async (to: (specifications: Specification[]) => Specification[]) => {
         if (saving()) return;
@@ -46,7 +56,7 @@ export default function Releases(props: ReleasesProps) {
 
     return (
         <div class="view flex min-h-0 flex-1 flex-col">
-            <DrawerBody busy={saving()}>
+            <DrawerBody ref={body} busy={saving()}>
                 <Show when={error()}><Message>{error()}</Message></Show>
                 <div class={['environments grid grid-cols-1', short() ? 'gap-0.5' : 'gap-3']} data-short={short() ? '' : undefined}>
                     <For each={specifications()} keyed={keyOf} fallback={<p class="text-muted">No releases yet. Add the first one, and it’s on the calendar.</p>}>
@@ -66,7 +76,7 @@ export default function Releases(props: ReleasesProps) {
                 </div>
             </DrawerBody>
             <footer class="flex justify-between gap-2.5 border-t max-md:gap-1.5 border-line px-6 pt-3 pb-5 max-md:px-4.5 max-md:pt-2.5 max-md:pb-[max(14px,env(safe-area-inset-bottom))]">
-                <Button kind="primary" icon="plus" onClick={() => !saving() && props.add(unusedColour())}>Add a release</Button>
+                <Button kind="primary" icon="plus" onClick={add}>Add a release</Button>
                 <Show when={specifications().length}>
                     <Button class="ml-auto px-3! md:hidden" icon={layout.inRows() ? 'calendar-blank' : 'rows'} label={layout.inRows() ? 'Show weeks' : 'Show a row for each environment'} onClick={changeLayout}>{layout.inRows() ? 'Weeks' : 'Rows'}</Button>
                 </Show>

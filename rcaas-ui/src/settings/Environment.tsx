@@ -58,6 +58,8 @@ function Line(props: EnvironmentProps) {
     );
 }
 
+const Said = (props: { children: string }) => <span class="sr-only">{props.children}</span>;
+
 const Row = (props: EnvironmentProps & { details: string }) => (
     <h3>
         <button type="button" class="btn environment-row w-full justify-start gap-2 rounded-[10px] pr-2.5 pl-2 text-[15px] font-medium"
@@ -65,11 +67,14 @@ const Row = (props: EnvironmentProps & { details: string }) => (
             <span class="size-2.5 shrink-0 rounded-full bg-(--v)"/>
             <b class="min-w-0 flex-1 truncate text-left font-narrow text-base leading-[1.3] font-bold">{props.specification.version.environment}</b>{' '}
             <WhenLoaded otherwise="">
+                <Show when={props.version}><Said>in use</Said>{' '}</Show>
                 <span class="font-narrow text-sm leading-none font-semibold text-muted tabular-nums">{props.version ?? '–'}</span>{' '}
                 <Show when={props.next} fallback={<span class="text-sm text-muted">Nothing soon</span>}>
                     {next => (
                         <>
+                            <Said>next</Said>{' '}
                             <Pill kind="release" version={next().value}/>{' '}
+                            <Said>on</Said>{' '}
                             <span class="w-[5.6em] text-right text-sm text-muted tabular-nums">{formatDate(next().date)}</span>
                         </>
                     )}

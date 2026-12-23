@@ -1,5 +1,5 @@
 import './rows.css';
-import {createMemo, createSignal, For, onSettled, Repeat} from 'solid-js';
+import {createMemo, createSignal, For, onSettled, Repeat, untrack} from 'solid-js';
 import {formatDate, WEEKDAYS} from '../dates.ts';
 import type {Day, Lane} from './lanes.ts';
 import Line from './Line.tsx';
@@ -16,6 +16,7 @@ export default function Rows(props: { days: Day[]; month: string; place: Place }
     const shown = () => days().find(({today}) => today) ?? days()[0];
     const longest = () => Math.max(...shown().lanes.map(({environment}) => environment.length));
     const digits = () => Math.max(...days()[days().length - 1].lanes.map(({value}) => value?.length ?? 0));
+    const month = untrack(() => props.month);
     let view!: HTMLElement;
 
     const aroundToday = () => {
@@ -23,9 +24,9 @@ export default function Rows(props: { days: Day[]; month: string; place: Place }
         return today ? today.offsetLeft - view.querySelector<HTMLElement>('.rows-corner')!.offsetWidth - today.offsetWidth * 2 : 0;
     };
     onSettled(() => {
-        view.scrollTo({top: props.place.top, left: props.place.month === props.month ? props.place.left : aroundToday(), behavior: 'instant'});
+        view.scrollTo({top: props.place.top, left: props.place.month === month ? props.place.left : aroundToday(), behavior: 'instant'});
     });
-    const keepPlace = () => Object.assign(props.place, {month: props.month, left: view.scrollLeft, top: view.scrollTop});
+    const keepPlace = () => Object.assign(props.place, {month, left: view.scrollLeft, top: view.scrollTop});
 
     return (
         <section class="rows" ref={view} aria-label={formatDate(days()[0].date, {month: 'long', year: 'numeric'})}

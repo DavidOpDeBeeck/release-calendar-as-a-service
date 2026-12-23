@@ -4,10 +4,11 @@ import {colourOf} from '../colours.ts';
 import {Button} from '../controls/Button.tsx';
 import {Icon} from '../controls/Icon.tsx';
 import {Pill} from '../controls/Pill.tsx';
+import {nextOf, type EnvironmentsNow} from '../coming.ts';
 import {formatDate} from '../dates.ts';
 import {useProject} from '../project.ts';
 import {useChoice} from './choice.ts';
-import {nextOf, OnceKnown, type EnvironmentsNow} from './next.tsx';
+import {OnceKnown} from './OnceKnown.tsx';
 
 const FIND_FROM = 7;
 
@@ -40,7 +41,7 @@ export default function Chooser(props: { now: EnvironmentsNow }) {
                 <Icon name="funnel-simple"/>
                 <span class="chooser-summary">{choice.summary()}</span>
             </button>
-            <div popover="auto" id={id} ref={popover} class="choose" role="dialog" aria-label="Environments" tabindex="-1" onBeforeToggle={place}>
+            <div popover="auto" id={id} ref={popover} class="choose" role="dialog" aria-label="Environments" tabindex="-1" autofocus onBeforeToggle={place}>
                 <Environments now={props.now} find={find()} setFind={setFind}/>
                 <footer class="flex min-h-10 items-center justify-between pr-0.5 pl-2 text-[14.5px] text-muted">
                     <span>{choice.active() ? `${choice.chosen().length} of ${choice.all().length}` : `All ${choice.all().length}`} on the calendar</span>
@@ -77,7 +78,7 @@ function Environment(props: { environment: string; color: string; line: number; 
     const id = createUniqueId();
     return (
         <button type="button" class="btn quiet environment" style={colourOf(props.color)} title={props.environment}
-                aria-label={props.environment} aria-describedby={id} aria-pressed={choice.active() && choice.shows(props.environment) ? 'true' : 'false'}
+                aria-label={props.environment} aria-describedby={id} aria-pressed={choice.chosen().includes(props.environment) ? 'true' : 'false'}
                 onClick={() => choice.toggle(props.environment)}>
             <span class="tick"><Icon name="check"/></span>
             <b class="environment-name">{props.environment}</b>
@@ -90,7 +91,7 @@ function Environment(props: { environment: string; color: string; line: number; 
 
 function NowAndNext(props: { line: number; now: EnvironmentsNow }) {
     const environment = () => props.now.environments()[props.line];
-    const next = () => environment() && nextOf(environment(), props.now.today());
+    const next = () => nextOf(environment(), props.now.today());
     return <>
         <span class="environment-now">{environment()?.value ?? '–'}</span>{' '}
         <Show when={next()} fallback={<span class="environment-day">Nothing soon</span>}>

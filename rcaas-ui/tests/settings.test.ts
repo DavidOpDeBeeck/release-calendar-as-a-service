@@ -42,7 +42,7 @@ test('opens an environment in place when there are many', async ({page}) => {
     await openSettings(page, 'portal');
     const row = page.getByRole('button', {name: /^DEMO/});
     const move = environment(page, 'DEMO').getByRole('button', {name: 'Move a release'});
-    await expect(row).toHaveText(/DEMO 112 113 Thu 4 Feb/);
+    await expect(row).toHaveText(/DEMO in use 112 next 113 on Thu 4 Feb/);
     await expect(page.getByRole('button', {name: /^NEW/})).toHaveText(/NEW – Nothing soon/);
     await expect(move).toBeHidden();
     await settle(page);
@@ -136,6 +136,7 @@ test('adds a release that others see too', async ({page, browser, server}) => {
 });
 
 test('shows the release that was added open, and in view, when there are many', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 420});
     await openSettings(page, 'portal');
     await page.getByRole('button', {name: 'Add a release'}).click();
     await page.getByLabel('Environment', {exact: true}).fill('LAST');
@@ -191,6 +192,7 @@ test('moves an upcoming release, and back', async ({page}) => {
 });
 
 test('comes back to the same open environment after moving a release', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 420});
     await openSettings(page, 'portal');
     await page.getByRole('button', {name: /^UAT/}).click();
     await environment(page, 'UAT').getByRole('button', {name: 'Move a release'}).click();
@@ -490,4 +492,22 @@ test('takes a version of at most nine digits', async ({page}) => {
     await expect(version).toHaveValue('999999999');
     await version.press('ArrowUp');
     await expect(version).toHaveValue('999999999');
+});
+
+test('comes back to the same place in the list without adding a release', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 420});
+    await openSettings(page, 'portal');
+    const list = page.locator('.drawer-body');
+    await list.evaluate(list => list.scrollTo({top: 120, behavior: 'instant'}));
+    await page.getByRole('button', {name: 'Add a release'}).click();
+    await page.getByRole('button', {name: 'Cancel'}).click();
+    await expect(page.getByRole('button', {name: 'Add a release'})).toBeVisible();
+    await expect.poll(() => list.evaluate(({scrollTop}) => scrollTop)).toBe(120);
+});
+
+test('shows what’s in use when the server is still on the day before', async ({page, server}) => {
+    server.today = '2027-01-31';
+    await page.clock.setFixedTime('2027-02-01T00:30');
+    await openSettings(page);
+    await expect(environment(page, 'TST').getByText('TST 124')).toBeVisible();
 });
