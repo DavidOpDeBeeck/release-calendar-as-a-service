@@ -1,7 +1,8 @@
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const DAY: Intl.DateTimeFormatOptions = {weekday: 'short', day: 'numeric', month: 'short'};
-const inAnotherYear = (date: string) => Number(date.slice(0, 4)) !== new Date().getFullYear();
+const HALF_A_YEAR = 183 * 864e5;
+const isFarAway = (date: string) => Math.abs(Date.parse(date) - Date.now()) > HALF_A_YEAR;
 
-export const formatDate = (date: string, options: Intl.DateTimeFormatOptions = inAnotherYear(date) ? {...DAY, year: 'numeric'} : DAY) =>
+export const formatDate = (date: string, options: Intl.DateTimeFormatOptions = isFarAway(date) ? {...DAY, year: 'numeric'} : DAY) =>
     new Date(`${date}T12:00`).toLocaleDateString('en-GB', options).replace(',', '');
