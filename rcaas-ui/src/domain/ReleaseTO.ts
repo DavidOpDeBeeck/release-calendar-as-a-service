@@ -14,7 +14,7 @@ export type ReleaseSpecificationTO = {
 }
 
 export type SprintBasedReleaseSpecificationTO = {
-    version: VersionTO;
+    version: Omit<VersionTO, 'value'> & { value: number };
     startDate: string;
     sprintLength: number;
     reschedulings: Rescheduling[];

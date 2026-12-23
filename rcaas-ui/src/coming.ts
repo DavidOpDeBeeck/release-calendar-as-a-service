@@ -11,16 +11,19 @@ export type EnvironmentNow = { environment: string; color: string; value?: strin
 const daysOf = (id: string, month: YearMonth) => findCalendar(id, month.toFormattedString()).then(({weeks}) => weeks.flatMap(({days}) => days));
 
 export function createEnvironmentsNow() {
-    const {id, specifications, saves} = useProject();
+    const {id, specifications} = useProject();
+    const rhythms = createMemo(() => JSON.stringify(specifications()));
     const days = createMemo(async (): Promise<DayTO[]> => {
-        saves();
+        rhythms();
         const month = YearMonth.parseDate(new Date());
         const [now, after] = await Promise.all([daysOf(id(), month), daysOf(id(), month.next())]);
         return [...now, ...after.filter(({date}) => date > now[now.length - 1].date)];
     });
     const today = () => days().find(({today}) => today)!.date;
     const environments = createMemo(() => {
-        const from = days().filter(({date}) => date >= today()).map(day => ({date: day.date, lanes: lanesOf(day, specifications())}));
+        const from = days()
+            .map((day, i, all) => ({date: day.date, lanes: lanesOf(day, specifications(), all[i - 1])}))
+            .filter(({date}) => date >= today());
         return specifications().map(({version: {environment, color}}, lane): EnvironmentNow => ({
             environment,
             color,

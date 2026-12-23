@@ -25,8 +25,8 @@ Unresolved problems block merging. [Merge](#merge) only when asked.
 - **Compatibility.** Changesets on `master` stay untouched. Projects saved before the change still load, and their
   links still work. The TypeScript types match what the server sends.
 - **Proof.** Existing tests still cover as much. New behaviour on the server has a test of the
-  [right kind](../../../docs/development.md#tests). The web app has no tests, so check that the description says how it
-  was tested.
+  [right kind](../../../docs/development.md#tests), and new behaviour of the web app has a
+  [browser test](../../../docs/development.md#tests).
 - **Scope.** Keep what the description promises. Keep a second feature too, but flag it if the description missed it.
   Check all callers.
 - **Remove** unrelated refactors, moves, renames, formatting churn, dead or duplicate code and tests,

@@ -1,0 +1,102 @@
+@layer components {
+    .bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: var(--bar-h);
+        padding: 0 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg);
+    }
+
+    .bar-project {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 1.5em;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .bar-months {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .bar-month {
+        min-width: 8.2em;
+        font-size: 1.15em;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .bar-months[data-loading] .bar-month {
+        animation: breathe 1s ease-in-out infinite;
+    }
+
+    .bar-today:not(.away) {
+        visibility: hidden;
+    }
+
+    @media (width < 48rem) {
+        .bar {
+            gap: 2px;
+            padding: 0 6px;
+        }
+
+        .bar-project {
+            position: absolute;
+            top: 7px;
+            left: 42px;
+            max-width: 128px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: 0;
+        }
+
+        .bar-months {
+            order: -1;
+            min-width: 0;
+            margin-right: auto;
+        }
+
+        .bar-months .icon-btn {
+            flex-shrink: 0;
+            width: 36px;
+        }
+
+        .bar-month {
+            flex: 0 1 128px;
+            min-width: 0;
+            overflow: hidden;
+            padding-top: 15px;
+            font-size: 17px;
+            line-height: 1.2;
+            text-align: left;
+        }
+
+        .btn.bar-today {
+            min-height: 34px;
+            padding: 0 10px;
+        }
+
+        .bar-today:not(.away) {
+            display: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar-months[data-loading] .bar-month {
+        animation: none;
+        opacity: .6;
+    }
+}

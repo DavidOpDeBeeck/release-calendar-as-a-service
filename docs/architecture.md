@@ -82,9 +82,11 @@ listed in `master.xml`.
 |---|---|
 | `App.tsx`, `ProjectPage.tsx`, `start` | The routes: the start page `/` and a project's page `/:id` |
 | `bar`, `calendar`, `settings` | The parts of a project's page |
+| `environments` | Choosing which environments are on the calendar, and what's next for them |
 | `controls` | Buttons, fields, the drawer, icons and the pill that a version is in |
 | `api.ts` | Every request to the server, and the sentences for its messages |
 | `project.ts` | The project and month on the page, and saving a change |
+| `calendar/lanes.ts` | The environments on each day, put together from the calendar and the project |
 | `domain` | The types of what the server sends, and `YearMonth` |
 
 `app.css` names the colours for light and dark, and Tailwind has them as `bg-surface` or `text-muted`. The nine colours

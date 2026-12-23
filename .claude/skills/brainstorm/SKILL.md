@@ -25,8 +25,6 @@ something out. Give each option an effort estimate. Show what helps the person c
 
 Only when asked, have another model review the options for gaps and mistakes. Fix what holds and summarize it in a line.
 
-The UI is being rebuilt in Solid and Tailwind. Today's React app shows what it has to do, not how it should look.
-
 ## Agree
 
 Number the decisions and letter the options. For a prototype, lead with its link and ask for one pick per round.
