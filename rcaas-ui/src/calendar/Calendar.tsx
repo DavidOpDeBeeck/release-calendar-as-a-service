@@ -3,18 +3,18 @@ import {createEffect, createMemo, Show} from 'solid-js';
 import {useChoice} from '../environments/choice.ts';
 import {useProject} from '../project.ts';
 import {daysOf} from './lanes.ts';
+import {LINES_IN_WEEKS, useLayout} from './layout.ts';
 import Rows, {type Place} from './Rows.tsx';
 import Sheets from './Sheets.tsx';
 import Weeks from './Weeks.tsx';
-
-const LINES_IN_WEEKS = 5;
 
 export default function Calendar() {
     const {calendar, specifications} = useProject();
     const choice = useChoice();
     const days = createMemo(() => daysOf(calendar(), specifications()));
     const month = createMemo(() => days().find(({otherMonth}) => !otherMonth)!.date.slice(0, 7));
-    const inRows = createMemo(() => choice.lines() > LINES_IN_WEEKS);
+    const {inRows} = useLayout();
+    const size = () => choice.lines() <= LINES_IN_WEEKS ? 'few' : choice.lines() <= 10 ? 'some' : 'many';
     const place: Place = {month: '', left: 0, top: 0};
     let main!: HTMLElement;
     let focused: string | undefined;
@@ -33,7 +33,7 @@ export default function Calendar() {
     });
 
     return (
-        <main class="calendar" ref={main} data-layout={inRows() ? 'rows' : 'weeks'} data-active={choice.active() ? '' : undefined}
+        <main class="calendar" ref={main} data-layout={inRows() ? 'rows' : 'weeks'} data-size={size()} data-active={choice.active() ? '' : undefined}
               style={{'--lines': `${choice.lines()}`}} onFocusIn={holdFocus} onFocusOut={releaseFocus}>
             <Sheets month={month()}>{() => (
                 <Show when={inRows()} fallback={<Weeks days={days()}/>}><Rows days={days()} month={month()} place={place}/></Show>
