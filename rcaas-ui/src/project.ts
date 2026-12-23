@@ -24,6 +24,7 @@ export function createProjectState(id: () => string) {
         specifications,
         reload,
         month: () => latest(month),
+        isThisMonth: () => month().toFormattedString() === thisMonth().toFormattedString(),
         loadingMonth: () => isPending(() => calendar()),
         nextMonth: () => void setMonth(month => month.next()),
         previousMonth: () => void setMonth(month => month.previous()),

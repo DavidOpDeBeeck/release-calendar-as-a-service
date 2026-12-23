@@ -1,32 +1,343 @@
 @layer components {
-    .calendar-version {
+    .calendar {
+        --lane-h: 29px;
+        position: relative;
         display: flex;
-        max-width: 100%;
+        flex: 1;
+        flex-direction: column;
     }
 
-    .calendar-version .pill {
-        flex-shrink: 1;
+    .calendar[data-size=some] {
+        --lane-h: 25px;
+        --pill-h: 21px;
+        --pill-text: 13.5px;
+    }
+
+    .calendar[data-size=many] {
+        --lane-h: 21px;
+        --pill-h: 18px;
+        --pill-text: 12.5px;
+    }
+
+    .sheets {
+        position: relative;
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .sheet {
+        display: flex;
+        flex-direction: column;
         min-width: 0;
+        min-height: 0;
     }
 
-    .calendar-version .pill-name {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        line-height: 1.3;
+    .leaving {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: grid;
+        pointer-events: none;
+    }
+
+    .leaving:empty {
+        display: none;
+    }
+
+    .leaving .sheet {
+        animation: leave 120ms linear forwards;
+    }
+
+    .weekdays {
+        position: sticky;
+        top: var(--bar-h);
+        z-index: 4;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        height: var(--days-h);
+        padding-top: 6px;
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .weekdays span {
+        padding-left: 14px;
+    }
+
+    .weekdays span:first-child {
+        padding-left: 20px;
+    }
+
+    .weeks {
+        display: grid;
+        flex: 1;
+        grid-auto-rows: minmax(min-content, 1fr);
+    }
+
+    .week {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 34px 0 8px;
+        border-top: 1px solid var(--line);
+    }
+
+    .week-days {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .day {
+        min-width: 0;
+        background: var(--bg);
+    }
+
+    .day[data-weekend] {
+        background: var(--weekend);
+    }
+
+    .day-strip {
+        position: sticky;
+        top: calc(var(--bar-h) + var(--days-h));
+        z-index: 2;
+        height: 32px;
+        background: inherit;
+    }
+
+    .date {
+        display: inline-grid;
+        place-items: center start;
+        min-width: 28px;
+        height: 28px;
+        margin: 2px 0 0 8px;
+        padding-left: 6px;
+        border-radius: 99px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .day:first-child .date {
+        margin-left: 14px;
+    }
+
+    .day:is([data-weekend], [data-other]) .date {
+        color: var(--muted);
+    }
+
+    .day[data-other] .date {
+        font-weight: 500;
+    }
+
+    .date[aria-current] {
+        place-items: center;
+        padding: 0;
+        background: var(--sun);
+        color: var(--sun-ink) !important;
+        font-weight: 700;
+    }
+
+    .lane {
+        position: relative;
+        display: grid;
+        flex-shrink: 0;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: center;
+        height: var(--lane-h);
+    }
+
+    .run {
+        --thread: var(--v);
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        height: 100%;
+    }
+
+    .run::before {
+        content: '';
+        position: absolute;
+        top: calc(50% - var(--line-h) / 2);
+        right: 0;
+        left: 0;
+        height: var(--line-h);
+    }
+
+    .run[data-on]::before {
+        background: var(--thread);
+    }
+
+    .run[data-first]::before {
+        left: 50%;
+        border-radius: 99px 0 0 99px;
+    }
+
+    .run[data-on][data-late]::before {
+        background: repeating-linear-gradient(90deg, var(--v) 0 7px, transparent 7px 12px);
+    }
+
+    .run[data-on][data-from]::before {
+        background: linear-gradient(90deg, var(--thread) 50%, transparent 50%), repeating-linear-gradient(90deg, var(--v) 0 7px, transparent 7px 12px);
+    }
+
+    .run[data-other] {
+        --thread: color-mix(in oklab, var(--v) 38%, var(--bg));
+    }
+
+    .run[data-start] {
+        justify-items: start;
+    }
+
+    .run .pill {
+        transition: scale 320ms var(--pop);
+    }
+
+    .week .pill {
+        font-size: var(--pill-text, 15px);
+    }
+
+    .run .pill[data-kind=release] {
+        box-shadow: 0 0 0 4px var(--bg);
+    }
+
+    .calendar[data-size=many] .run .pill[data-kind=release] {
+        box-shadow: 0 0 0 3px var(--bg);
+    }
+
+    .run[data-other] .pill {
+        color: var(--muted);
+    }
+
+    .run[data-other] .pill[data-kind=release] {
+        background: var(--thread);
+        color: var(--ink);
+    }
+
+    .run[data-start] .pill {
+        margin-left: 20px;
+    }
+
+    @media (hover: hover) {
+        .run .pill[data-kind=release]:hover {
+            scale: 1.1;
+        }
+    }
+
+    .sheets[data-direction=next] {
+        --hide: inset(-8px 100% -8px 0);
+    }
+
+    .sheets[data-direction=previous] {
+        --hide: inset(-8px 0 -8px 100%);
+    }
+
+    .sheets > .sheet .lane {
+        animation: draw 520ms cubic-bezier(.45, 0, .15, 1) backwards calc(var(--row) * 45ms);
+    }
+
+    .sheets > .sheet .pill[data-kind=release] {
+        animation: pop 320ms var(--pop) backwards calc(var(--row) * 45ms + 320ms);
+    }
+
+    .run[data-slid] {
+        container-type: inline-size;
+    }
+
+    .sheets > .sheet .run[data-slid] .pill[data-kind=release] {
+        animation: slide-in 700ms var(--slide) backwards calc(var(--row) * 45ms + 620ms);
     }
 
     @media (width < 48rem) {
-        .calendar-version .pill {
-            flex-direction: column;
-            gap: 0;
-            height: auto;
-            padding: 2px 5px;
-            border-radius: 8px;
-            font-size: 12.5px;
+        .calendar {
+            --lane-h: 28px;
+            --pill-h: 22px;
+            --pill-text: 14px;
         }
 
-        .calendar-version .pill-name {
-            max-width: 100%;
+        .calendar[data-size=many] {
+            --pill-text: 12px;
         }
+
+        .weekdays {
+            padding-top: 3px;
+        }
+
+        .weekdays span,
+        .weekdays span:first-child {
+            padding-left: 0;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .week {
+            padding-top: 32px;
+        }
+
+        .day-strip {
+            height: 30px;
+        }
+
+        .date,
+        .day:first-child .date {
+            display: grid;
+            place-items: center;
+            width: 26px;
+            min-width: 26px;
+            height: 26px;
+            margin: 2px auto 0;
+            padding: 0;
+            font-size: 15px;
+        }
+
+        .week .pill {
+            min-width: 34px;
+            padding: 0 7px;
+        }
+
+        .week .run:not([data-start]) .pill-name {
+            display: none;
+        }
+
+        .week .run[data-start] .pill {
+            margin-left: 2px;
+            padding: 0 4px;
+            font-size: min(13px, var(--pill-text));
+            letter-spacing: -.01em;
+        }
+    }
+}
+
+@keyframes draw {
+    from {
+        clip-path: var(--hide);
+    }
+
+    to {
+        clip-path: inset(-8px 0 -8px 0);
+    }
+}
+
+@keyframes pop {
+    from {
+        scale: .2;
+        opacity: 0;
+    }
+}
+
+@keyframes slide-in {
+    from {
+        translate: calc(var(--slid) * -100cqw) 0;
+    }
+}
+
+@keyframes leave {
+    to {
+        opacity: 0;
     }
 }
