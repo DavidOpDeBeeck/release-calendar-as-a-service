@@ -481,3 +481,13 @@ test('leaves the version open when two moves become one', async ({page, server})
     await expect(page.locator('.stop[data-kind=gone] b')).toHaveText('124');
     await expect(page.locator('.stop[data-kind=release] b')).toHaveText('?');
 });
+
+test('takes a version of at most nine digits', async ({page}) => {
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Add a release'}).click();
+    const version = page.getByLabel('Version', {exact: true});
+    await version.fill('9999999991');
+    await expect(version).toHaveValue('999999999');
+    await version.press('ArrowUp');
+    await expect(version).toHaveValue('999999999');
+});
