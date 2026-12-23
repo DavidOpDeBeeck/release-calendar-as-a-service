@@ -1,4 +1,4 @@
-import {createContext, createMemo, createSignal, flush, isPending, latest, refresh, resolve, useContext} from 'solid-js';
+import {createContext, createMemo, createSignal, flush, isPending, latest, refresh, useContext} from 'solid-js';
 import {findCalendar, findProject, updateProject} from './api.ts';
 import type {SprintBasedReleaseSpecificationTO} from './domain/ReleaseTO.ts';
 import {YearMonth} from './domain/YearMonth.ts';
@@ -42,8 +42,9 @@ export function createProjectState(id: () => string) {
                     name: project().name,
                     specifications: change(specifications()).map(sprintBased => ({sprintBased}))
                 });
-                reload();
-                await resolve(project);
+                const loaded = refresh(project);
+                refresh(calendar);
+                await loaded;
             } finally {
                 setSaving(false);
             }
