@@ -79,24 +79,33 @@ const apart = async (pills: Locator) => {
 for (const width of [360, 800, 1280]) {
     test(`keeps long names off the next release, ${width} wide`, async ({page, server}) => {
         await page.setViewportSize({width, height: 700});
-        server.add('webshop', 'Webshop', [every('PRODUCTION-EUROPE', 123, '2027-01-05', 1), every('CUSTOMER-NORTH', 123, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}})]);
+        server.add('webshop', 'Webshop', [every('PRODUCTION-EUROPE', 123, '2027-01-05', 1), every('CUSTOMER-NORTH', 123, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}}),
+            every('BUILD', 123456, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}}), every('CUSTOMER-SOUTH', 123, '2027-01-13', 14, {moved: {'2027-01-13': '2027-01-15'}})]);
         await page.goto('/webshop');
         const pills = lanesOf(page, '11 January', 'PRODUCTION-EUROPE').locator('.pill');
         await expect(pills).toHaveCount(7);
         await expect.poll(() => apart(pills)).toBe(true);
         const moved = lanesOf(page, '11 January', 'CUSTOMER-NORTH');
-        await expect.poll(() => apart(moved.locator('.pill'))).toBe(true);
+        for (const environment of ['CUSTOMER-NORTH', 'BUILD', 'CUSTOMER-SOUTH'])
+            await expect.poll(() => apart(lanesOf(page, '11 January', environment).locator('.pill'))).toBe(true);
         await expect(moved.getByText('CUSTOMER-NORTH 124 would be Mon 11 Jan, moved to Tue 12 Jan')).toBeAttached();
     });
 }
 
 test('says which environment it is where a line starts, also on a phone', async ({page, server}) => {
     await page.setViewportSize({width: 360, height: 700});
-    server.add('webshop', 'Webshop', [every('DEMO', 12345, '2027-01-13', 14), every('LAST', 123, '2027-01-17', 14), every('DAILY', 123, '2027-01-12', 1)]);
+    server.add('webshop', 'Webshop', [every('DEMO', 12345, '2027-01-13', 14), every('LAST', 123, '2027-01-17', 14), every('DAILY', 123, '2027-01-12', 1), every('STAGING', 44, '2027-01-05', 7)]);
     await page.goto('/webshop');
-    for (const environment of ['DEMO', 'LAST', 'DAILY']) {
-        const name = lanesOf(page, '11 January', environment).locator('.pill-name').first();
+    for (const environment of ['DEMO', 'LAST', 'DAILY', 'STAGING']) {
+        const name = lanesOf(page, '11 January', environment).locator('[data-named] .pill-name');
         await expect(name).toBeVisible();
         expect(await name.evaluate(({scrollWidth, clientWidth}) => scrollWidth - clientWidth)).toBeLessThanOrEqual(1);
     }
+});
+
+test('starts a line only where the environment starts', async ({page, server}) => {
+    server.add('webshop', 'Webshop', [every('ACC', 1, '2026-12-21', 7), every('DEMO', 1, '2027-01-11', 7)]);
+    await page.goto('/webshop');
+    await expect(lanesOf(page, '28 December', 'ACC').locator('.run').first()).not.toHaveAttribute('data-first');
+    await expect(lanesOf(page, '11 January', 'DEMO').locator('.run').first()).toHaveAttribute('data-first');
 });

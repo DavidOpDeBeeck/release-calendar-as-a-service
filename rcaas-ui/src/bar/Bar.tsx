@@ -7,11 +7,16 @@ import {ThemeContext} from '../theme.ts';
 export default function Bar(props: { openSettings: () => void }) {
     const {project, isThisMonth, toThisMonth} = useProject();
     const theme = useContext(ThemeContext);
+    let bar!: HTMLElement;
+    const backToThisMonth = () => {
+        toThisMonth();
+        bar.querySelector<HTMLElement>('.bar-months button')?.focus();
+    };
     return (
-        <header class="bar">
+        <header class="bar" ref={bar}>
             <h1 class="bar-project">{project().name}</h1>
+            <Button class={['bar-today', {away: !isThisMonth()}]} kind={isThisMonth() ? 'quiet' : 'primary'} onClick={backToThisMonth}>Today</Button>
             <Months/>
-            <Button class={['bar-today', {away: !isThisMonth()}]} kind={isThisMonth() ? 'quiet' : 'primary'} onClick={toThisMonth}>Today</Button>
             <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" onClick={theme.toggle}/>
             <IconButton icon="gear-six" label="Show settings" kind="quiet" onClick={() => props.openSettings()}/>
         </header>

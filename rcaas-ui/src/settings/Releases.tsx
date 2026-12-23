@@ -1,8 +1,8 @@
-import {createSignal, For, Show, useContext} from 'solid-js';
+import {createEffect, createSignal, For, Show, useContext} from 'solid-js';
 import {COLOURS} from '../colours.ts';
 import type {createEnvironmentsNow} from '../coming.ts';
 import {Button} from '../controls/Button.tsx';
-import {DrawerBody} from '../controls/Drawer.tsx';
+import {DrawerBody, keepFocusInDrawer} from '../controls/Drawer.tsx';
 import {Message} from '../controls/fields.tsx';
 import {useProject, type Specification} from '../project.ts';
 import {ThemeContext} from '../theme.ts';
@@ -23,6 +23,7 @@ export default function Releases(props: ReleasesProps) {
     const {specifications, save, saving} = useProject();
     const theme = useContext(ThemeContext);
     const [error, setError] = createSignal('');
+    createEffect(specifications, keepFocusInDrawer, {defer: true});
     const short = () => specifications().length > MOST_CARDS;
     const unusedColour = () => COLOURS.find(colour => !specifications().some(({version}) => version.color === colour)) ?? COLOURS[0];
     const next = (index: number) => props.now.environments()[index]?.coming.find(({date}) => date > props.now.today());
