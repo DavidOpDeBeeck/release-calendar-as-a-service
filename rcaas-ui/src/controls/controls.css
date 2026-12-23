@@ -1,0 +1,357 @@
+@layer components {
+    .icon {
+        width: 1.25em;
+        height: 1.25em;
+        flex-shrink: 0;
+    }
+
+    .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--h);
+        padding: 0 1em;
+        border-radius: 99px;
+        background: var(--btn);
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        touch-action: manipulation;
+        transition: background-color var(--fast), color var(--fast), box-shadow var(--fast), scale var(--fast);
+        --btn: var(--soft);
+        --btn-hover: color-mix(in oklab, var(--soft) 88%, var(--ink));
+        --btn-active: color-mix(in oklab, var(--soft) 78%, var(--ink));
+    }
+
+    .btn.primary {
+        padding: 0 1.25em;
+        color: var(--sun-ink);
+        font-weight: 700;
+        --btn: var(--sun);
+        --btn-hover: #ffd34d;
+        --btn-active: #efb400;
+    }
+
+    .btn.danger {
+        color: var(--danger);
+        --btn: transparent;
+        --btn-hover: color-mix(in oklab, var(--danger) 12%, transparent);
+        --btn-active: color-mix(in oklab, var(--danger) 22%, transparent);
+    }
+
+    .btn.quiet {
+        --btn: transparent;
+        --btn-hover: color-mix(in oklab, var(--ink) 9%, transparent);
+        --btn-active: color-mix(in oklab, var(--ink) 18%, transparent);
+    }
+
+    @media (hover: hover) {
+        .btn:hover {
+            background: var(--btn-hover);
+        }
+    }
+
+    .btn:active {
+        background: var(--btn-active);
+        scale: .96;
+    }
+
+    .btn:disabled {
+        opacity: .42;
+        background: var(--btn);
+        cursor: not-allowed;
+        scale: 1;
+    }
+
+    .btn[aria-busy=true] {
+        cursor: progress;
+    }
+
+    .btn[aria-busy=true] .btn-in {
+        visibility: hidden;
+    }
+
+    .btn-in {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45em;
+    }
+
+    .btn.small {
+        --h: 34px;
+        font-size: .92em;
+    }
+
+    .icon-btn {
+        width: var(--h);
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    .icon-btn:is(.small, .step) {
+        --h: 30px;
+    }
+
+    .btn.dot {
+        min-height: 0;
+        max-width: 40px;
+        padding: 0;
+        aspect-ratio: 1;
+        color: var(--on);
+        --btn: var(--v);
+        --btn-hover: var(--v);
+        --btn-active: var(--v);
+    }
+
+    .btn.dot .icon {
+        scale: 0;
+        transition: scale 200ms var(--pop);
+    }
+
+    .btn.dot[aria-checked=true] {
+        box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--v);
+    }
+
+    .btn.dot[aria-checked=true] .icon {
+        scale: 1;
+    }
+
+    @media (pointer: coarse) {
+        .btn.small {
+            --h: 40px;
+        }
+
+        .icon-btn:is(.small, .step) {
+            --h: 38px;
+        }
+    }
+
+    .spin {
+        position: absolute;
+        width: 34px;
+        height: 6px;
+        border-radius: 99px;
+        background: color-mix(in oklab, currentColor 28%, transparent);
+    }
+
+    .spin::after {
+        content: '';
+        position: absolute;
+        top: -3px;
+        left: 0;
+        width: 18px;
+        height: 12px;
+        border-radius: 99px;
+        background: currentColor;
+        animation: along .9s cubic-bezier(.6, 0, .4, 1) infinite alternate;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .label {
+        font-size: .93em;
+        font-weight: 600;
+    }
+
+    .control {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: var(--h);
+        padding: 0 14px;
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: inset 0 0 0 2px transparent;
+        transition: background-color var(--fast), box-shadow var(--fast);
+    }
+
+    @media (hover: hover) {
+        .control:hover {
+            box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ink) 18%, transparent);
+        }
+    }
+
+    .field[data-invalid] .control {
+        box-shadow: inset 0 0 0 2px var(--danger);
+    }
+
+    .control:focus-within {
+        background: var(--bg);
+        box-shadow: inset 0 0 0 2px var(--focus);
+    }
+
+    .control > .icon {
+        color: var(--muted);
+        pointer-events: none;
+    }
+
+    .control input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        min-height: calc(var(--h) - 2px);
+        background: none;
+        outline: 0;
+        appearance: none;
+    }
+
+    .control input::placeholder {
+        color: var(--muted);
+        opacity: .75;
+    }
+
+    .control input[data-empty]:not(:focus) {
+        color: var(--muted);
+    }
+
+    .control input::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .control input::-webkit-date-and-time-value {
+        margin: 0;
+        text-align: left;
+    }
+
+    .error {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--danger);
+        font-size: .9em;
+    }
+
+    .pill {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        gap: .3em;
+        min-width: calc(var(--pill-h) * 1.5);
+        height: var(--pill-h);
+        padding: 0 .62em;
+        border-radius: 99px;
+        font: 600 15px/1 var(--narrow);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .pill b {
+        font-weight: 700;
+    }
+
+    .pill[data-kind=release] {
+        background: var(--v);
+        color: var(--on);
+    }
+
+    .pill[data-kind=now] {
+        background: var(--under, var(--bg));
+        color: var(--muted);
+    }
+
+    .drawer {
+        position: fixed;
+        inset: 10px 10px 10px auto;
+        width: min(440px, calc(100% - 20px));
+        max-width: none;
+        height: calc(100dvh - 20px);
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border-radius: 20px;
+        background: var(--raised);
+        color: var(--ink);
+        box-shadow: 0 20px 60px rgb(9 18 48 / .28);
+        translate: calc(100% + 20px) 0;
+        transition: translate var(--slow) var(--slide), display var(--slow) allow-discrete, overlay var(--slow) allow-discrete;
+        --under: var(--raised);
+    }
+
+    .drawer[open] {
+        translate: 0 0;
+    }
+
+    .drawer::backdrop {
+        background: rgb(9 18 48 / .38);
+        opacity: 0;
+        transition: opacity var(--slow), display var(--slow) allow-discrete, overlay var(--slow) allow-discrete;
+    }
+
+    .drawer[open]::backdrop {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .drawer[open] {
+            translate: calc(100% + 20px) 0;
+        }
+
+        .drawer[open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    @media (width < 48rem) {
+        .drawer {
+            inset: auto 0 0;
+            width: 100%;
+            height: calc(100dvh - 28px);
+            border-radius: 24px 24px 0 0;
+            translate: 0 calc(100% + 20px);
+        }
+
+        @starting-style {
+            .drawer[open] {
+                translate: 0 calc(100% + 20px);
+            }
+        }
+    }
+
+    .view {
+        animation: view 260ms var(--slide) backwards;
+    }
+}
+
+@keyframes along {
+    to {
+        translate: 16px 0;
+    }
+}
+
+@keyframes breathe {
+    50% {
+        opacity: .35;
+    }
+}
+
+@keyframes view {
+    from {
+        opacity: 0;
+        translate: 14px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spin {
+        animation: breathe 1.6s ease-in-out infinite !important;
+    }
+}

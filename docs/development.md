@@ -27,13 +27,14 @@ no ports on your own machine.
 
 ```bash
 (cd rcaas-api && ./gradlew build --parallel)                             # the server, with every test
-(cd rcaas-ui && pnpm install --frozen-lockfile && pnpm run build)        # the web app
+(cd rcaas-ui && pnpm install --frozen-lockfile && pnpm run lint && pnpm run build)  # the web app
 ```
 
-GitHub runs both for every [pull request](../.claude/skills/pull-request/SKILL.md#ci). `pnpm run lint` isn't one of
-them: the React app doesn't pass it.
+GitHub runs both for every [pull request](../.claude/skills/pull-request/SKILL.md#ci).
 
 ## Tests
+
+### The server
 
 Each kind is in the `src/test` of its own module.
 
@@ -47,5 +48,14 @@ Each kind is in the `src/test` of its own module.
 - Start from the examples in `ProjectTestConstants`.
 - In a use case test, send the command or query with `smd.send(...)` and check the answer or the repository.
 - Run one class with `./gradlew :core:use-case:test --tests '*UpdateProjectUseCaseTest'`.
-- The web app has no tests. Check it in a browser, as the
-  [pull request skill](../.claude/skills/pull-request/SKILL.md#verification) says.
+
+### The web app
+
+`pnpm test` in `rcaas-ui` builds the web app and clicks through it in Chromium, WebKit and on a phone's size. The browsers
+run in Docker. Add a name to run less, such as `pnpm test start --project webkit`. GitHub doesn't run these.
+
+- The tests are in `rcaas-ui/tests`, one file per part. They find things by the names people see or hear.
+- They don't need the server. [`tests/server.ts`](../rcaas-ui/tests/server.ts) answers instead, by the same rules. When
+  those change in `core/domain`, change them here too. The [prototypes](../.claude/skills/prototype/SKILL.md) use it as well.
+- It's always 14 January 2027.
+- How it looks and moves, you still [check yourself](../.claude/skills/pull-request/SKILL.md#verification).

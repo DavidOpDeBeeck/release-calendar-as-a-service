@@ -32,7 +32,7 @@ Check the whole change against its base, including updates and review fixes. Nev
 | Change | Local checks |
 |---|---|
 | Only documentation or skills | Skip the builds. Check affected links, examples and instructions, and run the scripts you changed. |
-| Only the web app in `rcaas-ui/` | In that folder, run `npx -y pnpm@11.1.2 install --frozen-lockfile` and `npx -y pnpm@11.1.2 run build`. |
+| Only the web app in `rcaas-ui/` | In that folder, run `npx -y pnpm@11.1.2 install --frozen-lockfile`, and with the same `npx -y pnpm@11.1.2` also `run lint`, `run build` and `test`. |
 | Only the server in `rcaas-api/` | In that folder, run `./gradlew build --parallel` with Docker running. It includes every test. |
 | Both | Run both builds. |
 | A `Dockerfile` or `docker-compose.yml` | Also run `docker compose build`. |

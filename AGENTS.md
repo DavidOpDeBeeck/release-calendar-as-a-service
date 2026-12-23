@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Release Calendar shows a team and its clients which version is in use where, and what comes next. Someone sets the
-rhythm of the releases once, and shares the link. The server uses Spring Boot and Simple Message Dispatch (SMD). The web
-app uses React and is [being rebuilt](#web-app) in Solid.
+rhythm of the releases once, and shares the link. The server uses Spring Boot and Simple Message Dispatch (SMD). The
+[web app](#web-app) uses Solid 2 and Tailwind 4.
 
 ## Words we use
 
@@ -44,12 +44,14 @@ app uses React and is [being rebuilt](#web-app) in Solid.
 - Inject through the constructor into `final` fields.
 - Names: `UpdateProjectCommand`, `UpdateProjectUseCase`, `FindProjectByIdQuery`, `ProjectId`. What the API sends ends in
   `TO`.
-- A comment says why, in a line or two. Leave out what the code already says.
+- Don't add comments, also not in styles, tests or workflows. Say it with names and structure. A reason worth keeping goes
+  in the pull request or in [the docs](#docs).
 
 ## Web app
 
-What's on `master` is React with Chakra. It's being rebuilt in Solid 2 and Tailwind 4, in the look that was chosen from
-the prototypes. Fix what's broken in the React app, but don't build new things in it. For the new one:
+Solid is version 2, which isn't like version 1 or React: read `rcaas-ui/node_modules/solid-js/CHEATSHEET.md` before you
+write any. Lay out with Tailwind's classes. What depends on states or moves is in a CSS file next to its part. The
+[colours](docs/architecture.md#web-app) have names, use those.
 
 - Thin lines, a lot of white, and only the releases in colour. The nine colours stay easy to tell apart.
 - Expect many environments: look at every screen with 3 and with about 18. Nothing permanent goes above the calendar but

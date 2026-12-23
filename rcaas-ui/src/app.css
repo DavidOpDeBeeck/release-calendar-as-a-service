@@ -1,0 +1,136 @@
+@import "tailwindcss" source(".");
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/barlow-semi-condensed/600.css";
+@import "@fontsource/barlow-semi-condensed/700.css";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+    --font-sans: Barlow, sans-serif;
+    --font-narrow: 'Barlow Semi Condensed', sans-serif;
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-raised: var(--raised);
+    --color-soft: var(--soft);
+    --color-weekend: var(--weekend);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-sun: var(--sun);
+    --color-sun-ink: var(--sun-ink);
+    --color-danger: var(--danger);
+    --color-focus: var(--focus);
+}
+
+@layer base {
+    :root {
+        --bg: #fff;
+        --surface: #f0f3f9;
+        --raised: #fff;
+        --soft: #e8edf7;
+        --weekend: #f7f9fc;
+        --ink: #0f1c3a;
+        --muted: #566180;
+        --line: #e0e5ef;
+        --sun: #ffc61a;
+        --sun-ink: #0f1c3a;
+        --danger: oklch(.54 .2 27);
+        --focus: #2b57d6;
+
+        --v-red: oklch(.55 .22 27);
+        --v-orange: oklch(.75 .17 54);
+        --v-yellow: oklch(.87 .165 95);
+        --v-green: oklch(.73 .18 148);
+        --v-teal: oklch(.5 .09 188);
+        --v-blue: oklch(.55 .2 259);
+        --v-cyan: oklch(.81 .11 212);
+        --v-purple: oklch(.46 .2 302);
+        --v-pink: oklch(.75 .16 350);
+
+        --h: 40px;
+        --pill-h: 24px;
+        --line-h: 3px;
+        --narrow: 'Barlow Semi Condensed', sans-serif;
+        --slide: cubic-bezier(.3, 0, .1, 1);
+        --pop: cubic-bezier(.2, .8, .2, 1);
+        --fast: 120ms;
+        --slow: 340ms;
+
+        color-scheme: light;
+    }
+
+    :root[data-theme=dark] {
+        --bg: #0c1224;
+        --surface: #182140;
+        --raised: #131a30;
+        --soft: #212c50;
+        --weekend: #0f162b;
+        --ink: #f2f4fa;
+        --muted: #a0a9c4;
+        --line: #232c4a;
+        --danger: oklch(.72 .17 25);
+        --focus: #8fb0ff;
+
+        --v-red: oklch(.61 .21 27);
+        --v-orange: oklch(.76 .16 56);
+        --v-green: oklch(.76 .18 148);
+        --v-teal: oklch(.57 .1 188);
+        --v-blue: oklch(.62 .18 258);
+        --v-cyan: oklch(.85 .1 212);
+        --v-purple: oklch(.54 .21 300);
+
+        color-scheme: dark;
+    }
+
+    [style*='--v:'] {
+        --on: color(from var(--v) xyz-d65 calc(.9505 * clamp(0, (.182 - y) * 100000, 1)) clamp(0, (.182 - y) * 100000, 1) calc(1.089 * clamp(0, (.182 - y) * 100000, 1)));
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        scrollbar-color: var(--line) transparent;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3 {
+        letter-spacing: -.01em;
+    }
+
+    button, input {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    @media (pointer: coarse) {
+        :root {
+            --h: 44px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after, *::backdrop {
+        animation-duration: .01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+    }
+}

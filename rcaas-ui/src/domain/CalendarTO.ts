@@ -1,5 +1,5 @@
-import {VersionTO} from "./VersionTO.ts";
-import {ReleaseTO} from "./ReleaseTO.ts";
+import type {VersionTO} from './VersionTO.ts';
+import type {ReleaseTO} from './ReleaseTO.ts';
 
 export interface CalendarTO {
     weeks: WeekTO[];

@@ -1,4 +1,4 @@
-import {VersionTO} from "./VersionTO.ts";
+import type {VersionTO} from './VersionTO.ts';
 
 export type Rescheduling = {
     from: string;
