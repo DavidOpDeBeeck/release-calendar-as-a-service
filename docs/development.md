@@ -4,15 +4,15 @@ You need Java 25, Docker and Node 24 with pnpm 11. Without pnpm, use `npx -y pnp
 
 ## Run
 
-Start a database, then the server on port 8080:
+From the root of the repository, start a database, then the server on port 8080:
 
 ```bash
-docker run --rm -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=rcaas postgres:17-alpine
+docker run --rm -d -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=rcaas postgres:17-alpine
 cd rcaas-api
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/rcaas ./gradlew :application:bootRun
 ```
 
-Then the web app on port 5173, which passes `/api` on to the server:
+Then, in another terminal, the web app on port 5173, which passes `/api` on to the server:
 
 ```bash
 cd rcaas-ui
@@ -26,8 +26,8 @@ no ports on your own machine.
 ## Build
 
 ```bash
-cd rcaas-api && ./gradlew build --parallel   # the server, with every test
-cd rcaas-ui && pnpm run build                # the web app
+(cd rcaas-api && ./gradlew build --parallel)                             # the server, with every test
+(cd rcaas-ui && pnpm install --frozen-lockfile && pnpm run build)        # the web app
 ```
 
 GitHub runs both for every [pull request](../.claude/skills/pull-request/SKILL.md#ci). `pnpm run lint` isn't one of

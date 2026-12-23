@@ -8,25 +8,27 @@ A [web app](#web-app) in `rcaas-ui`, a server in `rcaas-api` and a [database](#d
 
 The server has one Gradle project per layer. The folders are in `rcaas-api`:
 
-| Module | Holds | Uses |
+| Module | Holds | Uses directly |
 |---|---|---|
 | `core/domain` | `Project`, its release specifications, the calendar made from them, and the rules | `framework` |
 | `core/transfer-object` | What the API sends and gets, also inside commands and queries. Names end in `TO`. | |
 | `core/driving-port` | The commands and queries | `transfer-object` |
 | `core/driven-port` | What the use cases need from outside: `ProjectRepository`, `ProjectQueryRepository` | `domain`, `transfer-object` |
-| `core/use-case` | One class per command or query, which handles it | `domain`, both ports |
-| `driving-adapter` | The HTTP controllers and what an error looks like | `driving-port` |
+| `core/use-case` | One class per command or query, which handles it | `domain`, both ports, `framework` |
+| `driving-adapter` | The HTTP controllers and what an error looks like | `driving-port`, `framework` |
 | `driven-adapter` | The database | `driven-port` |
-| `application` | Starts it all, with the settings, metrics and traces | everything |
+| `application` | Starts it all, with the settings, metrics and traces | `use-case`, both adapters |
 | `framework` | Checking rules and collecting the messages | |
-| `core/test-constant` | Example projects for tests | |
+| `core/test-constant` | Example projects, only for tests | `domain`, `transfer-object` |
 
-Each layer has one configuration class.
+A module also gets what its ports pass on: `domain` and `transfer-object`. `use-case`, both adapters and `application` each
+have a Spring configuration class. The other modules don't need Spring.
 
 ## Commands and queries
 
-A controller sends a command or a query through SMD's gateway, in one transaction. The use case loads the `Project`,
-calls it and saves it. There are no events.
+A controller sends a command or a query through SMD's gateway, in one transaction. To create or update, the use case makes
+or loads a `Project`, calls it and saves it. For the calendar it loads the `Project` and saves nothing. To read a project,
+it takes what's saved as it is. There are no events.
 
 | Request | Message |
 |---|---|
