@@ -1,5 +1,5 @@
 import {useParams} from '@solidjs/router';
-import {createSignal, Errored, Loading} from 'solid-js';
+import {createSignal, Errored, Loading, Show} from 'solid-js';
 import Bar from './bar/Bar.tsx';
 import Calendar from './calendar/Calendar.tsx';
 import {createVersionsOnEachDay} from './calendar/versions.ts';
@@ -10,7 +10,11 @@ import {useTitle} from './title.ts';
 
 export default function ProjectPage() {
     const params = useParams();
-    const project = createProjectState(() => params.id!);
+    return <Show when={params.id} keyed>{id => <ProjectWithId id={id}/>}</Show>;
+}
+
+function ProjectWithId(props: { id: string }) {
+    const project = createProjectState(() => props.id);
     return (
         <ProjectContext value={project}>
             <Errored fallback={(error, reset) => <Trouble error={error} again={() => {

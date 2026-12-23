@@ -27,25 +27,29 @@ export default function Settings(props: { view: SettingsView | undefined; show: 
 }
 
 function List(props: { show: Show }) {
-    const {specifications, save} = useProject();
+    const {specifications, save, saving} = useProject();
     const [error, setError] = createSignal('');
     const change = async (to: (specifications: Specification[]) => Specification[]) => {
+        if (saving()) return;
         setError('');
         await save(to).catch(error => setError(error.message));
+    };
+    const open = (view: SettingsView) => {
+        if (!saving()) props.show(view);
     };
     const remove = (index: number) => change(all => all.filter((_, i) => i !== index));
     const removeRescheduling = (index: number, which: number) => change(all => all.map((each, i) =>
         i === index ? {...each, reschedulings: each.reschedulings.filter((_, j) => j !== which)} : each));
     return (
-        <DrawerBody>
+        <DrawerBody busy={saving()}>
             <Show when={error()}><Message>{error()}</Message></Show>
             <For each={specifications()} keyed={false} fallback={<p class="text-muted">No releases yet. Add the first one, and it’s on the calendar.</p>}>
                 {(specification, index) => (
-                    <Card specification={specification()} reschedule={() => props.show({name: 'rescheduling', index})}
+                    <Card specification={specification()} reschedule={() => open({name: 'rescheduling', index})}
                           remove={() => void remove(index)} removeRescheduling={which => void removeRescheduling(index, which)}/>
                 )}
             </For>
-            <Button class="self-start" kind="primary" icon="plus" onClick={() => props.show({name: 'release'})}>Add a release</Button>
+            <Button class="self-start" kind="primary" icon="plus" onClick={() => open({name: 'release'})}>Add a release</Button>
         </DrawerBody>
     );
 }
@@ -62,7 +66,7 @@ const Card = (props: CardProps) => (
         <header class="flex items-center gap-2.5">
             <span class="size-4 shrink-0 rounded-full bg-(--v)"/>
             <h3 class="min-w-0 flex-1 truncate text-lg font-bold">{props.specification.version.environment}</h3>
-            <IconButton icon="trash" kind="danger" class="small" label={`Remove ${props.specification.version.environment}`} onClick={() => props.remove()}/>
+            <IconButton icon="trash" kind="danger" class="small" label={`Remove ${props.specification.version.environment}`} onClick={event => event.detail < 2 && props.remove()}/>
         </header>
         <p class="text-[15px] text-muted">
             Every {props.specification.sprintLength} days since {formatDate(props.specification.startDate)}, from version {props.specification.version.value}
@@ -74,7 +78,7 @@ const Card = (props: CardProps) => (
                         <li class="flex items-center gap-2">
                             <Icon name="arrow-bend-down-right"/>
                             <span class="flex-1">Moved from {formatDate(rescheduling().from)} to <b class="font-bold">{formatDate(rescheduling().to)}</b></span>
-                            <IconButton icon="x" kind="quiet" class="small" label="Delete rescheduling" onClick={() => props.removeRescheduling(index)}/>
+                            <IconButton icon="x" kind="quiet" class="small" label="Delete rescheduling" onClick={event => event.detail < 2 && props.removeRescheduling(index)}/>
                         </li>
                     )}
                 </For>

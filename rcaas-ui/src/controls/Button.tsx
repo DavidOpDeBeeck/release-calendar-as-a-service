@@ -34,7 +34,7 @@ type IconButtonProps = {
     disabled?: boolean;
     tabindex?: number;
     class?: ClassName;
-    onClick?: () => void;
+    onClick?: (event: MouseEvent) => void;
 };
 
 export const IconButton = (props: IconButtonProps) => (
@@ -45,7 +45,7 @@ export const IconButton = (props: IconButtonProps) => (
             aria-pressed={props.pressed === undefined ? undefined : props.pressed ? 'true' : 'false'}
             disabled={props.disabled}
             tabindex={props.tabindex}
-            onClick={() => props.onClick?.()}>
+            onClick={event => props.onClick?.(event)}>
         <Icon name={props.icon}/>
     </button>
 );

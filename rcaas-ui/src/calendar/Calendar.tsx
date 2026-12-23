@@ -9,14 +9,14 @@ import {useProject} from '../project.ts';
 const MOST = 4;
 
 export default function Calendar(props: { versions: boolean }) {
-    const {calendar} = useProject();
+    const {calendar, loadingMonth} = useProject();
     const days = createMemo(() => calendar().weeks.flatMap(({days}) => days));
     return (
         <main class="flex flex-1 flex-col">
             <div class="grid grid-cols-7 py-1.5 text-center text-[15px] font-semibold text-muted">
                 <For each={WEEKDAYS}>{name => <span>{name.slice(0, 3)}</span>}</For>
             </div>
-            <div class="grid flex-1 auto-rows-[minmax(84px,1fr)] grid-cols-7">
+            <div class={['grid flex-1 auto-rows-[minmax(84px,1fr)] grid-cols-7 transition-opacity', {'opacity-40 delay-300': loadingMonth()}]} aria-busy={loadingMonth() ? 'true' : undefined}>
                 <For each={days()} keyed={day => day.date}>{day => <Day day={day()} versions={props.versions}/>}</For>
             </div>
         </main>
