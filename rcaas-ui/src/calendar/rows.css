@@ -174,7 +174,7 @@
     @media (width < 48rem) {
         .rows {
             --day-w: max(32px, calc(var(--digits) * 7px + 11px));
-            --name: clamp(98px, calc(var(--longest) * 7px + 50px), 132px);
+            --name: clamp(98px, calc(var(--longest) * 8.5px + 50px), 132px);
         }
 
         .rows-name {

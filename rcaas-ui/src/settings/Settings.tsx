@@ -1,6 +1,6 @@
 import './settings.css';
 import {createSignal, Match, Switch} from 'solid-js';
-import type {createEnvironmentsNow} from '../coming.ts';
+import type {EnvironmentsNow} from '../coming.ts';
 import {Drawer} from '../controls/Drawer.tsx';
 import type {Specification} from '../project.ts';
 import {createUnfolded, keyOf} from './unfolded.ts';
@@ -11,16 +11,21 @@ import Releases from './Releases.tsx';
 export type SettingsView = { name: 'list' } | { name: 'release'; color: string } | { name: 'rescheduling'; specification: Specification };
 const TITLES = {list: 'Settings', release: 'New release', rescheduling: 'Move a release'};
 
-export default function Settings(props: { now: ReturnType<typeof createEnvironmentsNow>; view: SettingsView | undefined; show: (view: SettingsView | undefined) => void }) {
+export default function Settings(props: { now: EnvironmentsNow; view: SettingsView | undefined; show: (view: SettingsView | undefined) => void }) {
     const unfolded = createUnfolded();
     const [latest, setLatest] = createSignal('');
+    const place = {top: 0};
     const toList = () => props.show({name: 'list'});
     const release = () => props.view?.name === 'release' ? props.view : undefined;
     const rescheduling = () => props.view?.name === 'rescheduling' ? props.view : undefined;
     return (
         <Drawer open={!!props.view} title={TITLES[props.view?.name ?? 'list']} close={() => props.show(undefined)}>
             <Switch fallback={
-                <Releases now={props.now} unfolded={unfolded} latest={latest()} close={() => props.show(undefined)} add={color => props.show({name: 'release', color})}
+                <Releases now={props.now} unfolded={unfolded} latest={latest()} place={place} close={() => props.show(undefined)}
+                          add={color => {
+                              setLatest('');
+                              props.show({name: 'release', color});
+                          }}
                           reschedule={specification => {
                               setLatest(keyOf(specification));
                               props.show({name: 'rescheduling', specification});

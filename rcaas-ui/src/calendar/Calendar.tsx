@@ -1,5 +1,5 @@
 import './calendar.css';
-import {createEffect, createMemo, Show} from 'solid-js';
+import {createEffect, createMemo, onSettled, Show} from 'solid-js';
 import {useChoice} from '../environments/choice.ts';
 import {useProject} from '../project.ts';
 import {daysOf} from './lanes.ts';
@@ -22,8 +22,15 @@ export default function Calendar() {
     const holdFocus = ({target}: FocusEvent) => {
         focused = (target as HTMLElement).closest<HTMLElement>('.lane')?.dataset.position;
     };
+    const forgetFocus = () => {
+        focused = undefined;
+    };
+    onSettled(() => {
+        document.addEventListener('pointerdown', forgetFocus, true);
+        return () => document.removeEventListener('pointerdown', forgetFocus, true);
+    });
     const releaseFocus = ({relatedTarget}: FocusEvent) => {
-        if (relatedTarget) focused = undefined;
+        if (relatedTarget) forgetFocus();
     };
     createEffect(() => [month(), inRows()], () => {
         if (focused === undefined || document.activeElement !== document.body) return;

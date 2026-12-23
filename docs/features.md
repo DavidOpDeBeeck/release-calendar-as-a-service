@@ -36,7 +36,7 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
 ## Reschedulings
 
 - You move one release to a later date. The version before it stays in use until then.
-- You pick it from the next four releases, or by its date, and see the old and the new day before you save.
+- You pick it from the releases that come next, or by its date, and see the old and the new day before you save.
 - It only starts on a day with a release. Otherwise the app says so.
 - Later releases keep their dates. One that falls before the new date is left out, and no version number is skipped.
 - Reschedulings of one environment that overlap or follow each other become one.

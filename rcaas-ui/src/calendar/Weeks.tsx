@@ -1,5 +1,6 @@
-import {createMemo, createSignal, For, Repeat} from 'solid-js';
+import {createMemo, createSignal, For} from 'solid-js';
 import {formatDate, WEEKDAYS} from '../dates.ts';
+import {useChoice} from '../environments/choice.ts';
 import type {Day} from './lanes.ts';
 import Line, {type Near} from './Line.tsx';
 import Run from './Run.tsx';
@@ -7,6 +8,8 @@ import Run from './Run.tsx';
 export default function Weeks(props: { days: Day[] }) {
     const [near, setNear] = createSignal<string | undefined>(undefined);
     const rows = createMemo(() => [0, 1, 2, 3, 4, 5].filter(row => weekOf(props.days, row).some(({otherMonth}) => !otherMonth)));
+    const choice = useChoice();
+    const lines = createMemo((before: number[] = []) => props.days[0].lanes.flatMap(({environment}, line) => before.includes(line) || choice.shows(environment) ? [line] : []));
     const isEmpty = (lane: number, row: number) => !weekOf(props.days, row).some(({lanes}) => lanes[lane].value !== undefined || lanes[lane].movedAway);
     const firstRows = createMemo(() => props.days[0].lanes.map((_, lane) => rows().find(row => !isEmpty(lane, row))));
     return <>
@@ -14,14 +17,14 @@ export default function Weeks(props: { days: Day[] }) {
             <For each={WEEKDAYS}>{name => <span>{name.slice(0, 3)}</span>}</For>
         </div>
         <div class="weeks">
-            <For each={rows()}>{row => <Week days={props.days} row={row} isEmpty={lane => isEmpty(lane, row)} startsIn={lane => firstRows()[lane] === row} near={near()} setNear={setNear}/>}</For>
+            <For each={rows()}>{row => <Week days={props.days} row={row} lines={lines()} isEmpty={lane => isEmpty(lane, row)} startsIn={lane => firstRows()[lane] === row} near={near()} setNear={setNear}/>}</For>
         </div>
     </>;
 }
 
 const weekOf = (days: Day[], row: number) => days.slice(row * 7, row * 7 + 7);
 
-type WeekProps = Near & { days: Day[]; row: number; isEmpty: (lane: number) => boolean; startsIn: (lane: number) => boolean };
+type WeekProps = Near & { days: Day[]; row: number; lines: number[]; isEmpty: (lane: number) => boolean; startsIn: (lane: number) => boolean };
 
 function Week(props: WeekProps) {
     const week = createMemo(() => weekOf(props.days, props.row));
@@ -41,7 +44,7 @@ function Week(props: WeekProps) {
             <div class="week-days">
                 <For each={week()} keyed={({date}) => date}>{day => <DayColumn day={day()}/>}</For>
             </div>
-            <Repeat count={lanes().length}>
+            <For each={props.lines}>
                 {lane => (
                     <Line lane={lanes()[lane]} position={lane} order={props.row} tabbable={props.startsIn(lane)} empty={props.isEmpty(lane)}
                           near={props.near} setNear={props.setNear}>
@@ -50,7 +53,7 @@ function Week(props: WeekProps) {
                         </For>
                     </Line>
                 )}
-            </Repeat>
+            </For>
         </section>
     );
 }

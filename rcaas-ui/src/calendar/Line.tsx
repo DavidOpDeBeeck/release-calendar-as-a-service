@@ -19,8 +19,8 @@ export default function Line(props: LineProps) {
     const name = () => props.lane.environment;
     const pressable = () => choice.possible() && !props.empty;
     let closesList = false;
-    const press = () => {
-        if (!closesList && pressable()) choice.press(name());
+    const press = ({detail}: MouseEvent) => {
+        if ((!detail || !closesList) && pressable()) choice.press(name());
         closesList = false;
     };
     return (
@@ -30,9 +30,8 @@ export default function Line(props: LineProps) {
              data-off={choice.shows(name()) ? undefined : ''} data-near={choice.possible() && props.near === name() ? '' : undefined}
              onPointerDown={() => closesList = !!document.querySelector(':popover-open')} onClick={press}
              onPointerEnter={event => event.pointerType === 'mouse' && props.setNear(name())} onPointerLeave={() => props.setNear(undefined)}>
-            <Show when={pressable()}>
-                <button type="button" class="only" tabindex={props.tabbable ? 0 : -1}
-                        aria-label={choice.chosen().length === 1 ? `All instead of ${name()}` : `Only ${name()}`}/>
+            <Show when={props.tabbable && pressable()}>
+                <button type="button" class="only" aria-label={choice.chosen().length === 1 ? `All instead of ${name()}` : `Only ${name()}`}/>
             </Show>
             {props.children}
         </div>

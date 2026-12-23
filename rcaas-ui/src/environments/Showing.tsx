@@ -1,12 +1,12 @@
 import {createMemo, For, Show} from 'solid-js';
 import {colourOf} from '../colours.ts';
-import type {EnvironmentNow} from '../coming.ts';
+import {nextOf, type EnvironmentNow, type EnvironmentsNow} from '../coming.ts';
 import {Button} from '../controls/Button.tsx';
 import {Pill} from '../controls/Pill.tsx';
 import {daysBetween, formatDate} from '../dates.ts';
 import {useProject} from '../project.ts';
 import {useChoice} from './choice.ts';
-import {nextOf, OnceKnown, type EnvironmentsNow} from './next.tsx';
+import {OnceKnown} from './OnceKnown.tsx';
 
 const NAMES = 3;
 
@@ -20,6 +20,10 @@ export default function Showing(props: { now: EnvironmentsNow }) {
     const choice = useChoice();
     const single = () => choice.lines() === 1;
     const line = () => specifications().findIndex(({version}) => version.environment === choice.chosen()[0]);
+    const showAll = () => {
+        choice.clear();
+        document.querySelector<HTMLElement>('.chooser')?.focus();
+    };
     return (
         <div role="status">
             <Show when={choice.active()}>
@@ -31,7 +35,7 @@ export default function Showing(props: { now: EnvironmentsNow }) {
                             </Show>
                         </OnceKnown>
                     </Show>
-                    <Button class="small" onClick={choice.clear}>Show all</Button>
+                    <Button class="small" onClick={showAll}>Show all</Button>
                 </div>
             </Show>
         </div>

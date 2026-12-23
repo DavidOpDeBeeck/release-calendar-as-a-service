@@ -7,13 +7,14 @@ export function createChoice() {
     const all = createMemo(() => [...new Set(specifications().map(({version}) => version.environment))]);
     const possible = () => all().length > 1;
     const chosen = createMemo(() => possible() ? all().filter(name => names().includes(name)) : []);
-    const active = () => chosen().length > 0;
+    const active = () => chosen().length > 0 && chosen().length < all().length;
     const shows = (name: string) => !active() || chosen().includes(name);
     const clear = () => void setNames([]);
 
-    createEffect(all, all => void setNames(names => {
+    createEffect(all, (all, before = all) => void setNames(names => {
         const left = names.filter(name => all.includes(name));
-        return left.length === all.length ? [] : left.length === names.length ? names : left;
+        if (!left.length || left.length === all.length) return [];
+        return [...left, ...all.filter(name => !before.includes(name))];
     }));
 
     onSettled(() => {

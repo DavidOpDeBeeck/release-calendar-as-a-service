@@ -41,7 +41,7 @@ function Months() {
     const {month, previousMonth, nextMonth, loadingMonth} = useProject();
     onSettled(() => {
         const press = (event: KeyboardEvent) => {
-            if (event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement).closest?.('input') || document.querySelector('dialog[open]')) return;
+            if (event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement).closest?.('input') || document.querySelector('dialog[open], :popover-open')) return;
             if (scrollsOn(event.target as HTMLElement, event)) return;
             if (event.key === 'ArrowLeft') previousMonth();
             if (event.key === 'ArrowRight') nextMonth();

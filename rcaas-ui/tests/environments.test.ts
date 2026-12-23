@@ -183,6 +183,7 @@ test('keeps rows apart that have the same name, version and color', async ({page
 test('keeps the days and the names in view with more rows than fit', async ({page, server}) => {
     const forty = Array.from({length: 40}, (_, i) => ({...EIGHTEEN[i % 18], environment: `E${i + 1}`}));
     server.add('forty', 'Forty', forty);
+    await page.setViewportSize({width: 700, height: 700});
     await page.goto('/forty');
     const january = month(page, 'January 2027');
     await january.getByRole('button', {name: 'Only E40'}).focus();
@@ -190,7 +191,8 @@ test('keeps the days and the names in view with more rows than fit', async ({pag
     await expect(january.getByRole('group', {name: 'E1', exact: true})).not.toBeInViewport();
     await expect(january.getByText('14', {exact: true})).toBeInViewport({ratio: 1});
     await expect(page.getByRole('heading', {name: 'Forty'})).toBeInViewport({ratio: 1});
-    await january.evaluate(view => view.scrollTo({left: 300}));
+    await january.evaluate(view => view.scrollTo({left: 300, behavior: 'instant'}));
+    expect(await january.evaluate(({scrollLeft}) => scrollLeft)).toBe(300);
     await expect(january.getByText('E40', {exact: true}).first()).toBeInViewport({ratio: 1});
 });
 
@@ -326,7 +328,7 @@ test('chooses nothing where an environment isn’t there yet', async ({page, ser
     await empty.click({position: {x: 100, y: 10}});
     await expect(chooser(page)).toHaveAccessibleName('Choose environments, All 2');
     await expect(empty.getByRole('button', {includeHidden: true})).toHaveCount(0);
-    await expect(weeks(page).nth(2).getByRole('button', {name: 'Only DEMO'})).toHaveAttribute('tabindex', '0');
+    await expect(weeks(page).nth(2).getByRole('button', {name: 'Only DEMO'})).toHaveCount(1);
 });
 
 test('forgets a choice that is all there is', async ({page, server}) => {
@@ -405,4 +407,56 @@ test('has room for the buttons in the settings of a small phone', async ({page, 
     await page.getByRole('button', {name: 'Show a row for each environment'}).click();
     await page.getByRole('button', {name: 'Show settings'}).click();
     await fits('Show weeks');
+});
+
+test('adds what is new to the choice', async ({page, server}) => {
+    await page.goto('/webshop');
+    await releaseOf(page, 'PRD', '120', 'Fri 15 Jan').click();
+    server.add('webshop', 'Webshop', [...THREE, {environment: 'DEMO', version: 1, start: '2027-02-03', sprintLength: 14, color: 'pink'}]);
+    await page.getByRole('button', {name: 'Go to next month'}).click();
+    await expect(releaseOf(page, 'DEMO', '1', 'Wed 3 Feb')).toBeVisible();
+    await expect(chooser(page)).toHaveAccessibleName('Choose environments, 2 of 4');
+});
+
+test('leaves nothing out when every environment is ticked', async ({page}) => {
+    await page.goto('/webshop');
+    await chooser(page).click();
+    for (const name of ['TST', 'ACC', 'PRD']) await pick(page, name);
+    await expect(chooser(page)).toHaveAccessibleName('Choose environments, All 3');
+    await expect(list(page).getByRole('button', {pressed: true})).toHaveCount(3);
+    await expect(list(page).getByRole('button', {name: 'Show all'})).toHaveCount(0);
+    await pick(page, 'ACC');
+    await expect(chooser(page)).toHaveAccessibleName('Choose environments, 2 of 3');
+});
+
+test('keeps the keyboard where you are', async ({page, isMobile}) => {
+    test.skip(isMobile);
+    await page.goto('/webshop');
+    await chooser(page).click();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByText('January 2027')).toBeVisible();
+    await expect(list(page)).toBeFocused();
+    await pick(page, 'TST');
+    await page.keyboard.press('Escape');
+    await showing(page).getByRole('button', {name: 'Show all'}).press('Enter');
+    await expect(chooser(page)).toBeFocused();
+
+    await page.getByRole('button', {name: 'Only TST'}).focus();
+    await page.getByRole('heading', {name: 'Webshop'}).click();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByText('February 2027')).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Only TST'})).not.toBeFocused();
+});
+
+test('starts another month at its first day after going back and forth', async ({page}) => {
+    await page.setViewportSize({width: 600, height: 700});
+    await page.goto('/portal');
+    await expect.poll(() => month(page, 'January 2027').evaluate(({scrollLeft}) => scrollLeft)).toBeGreaterThan(100);
+    await page.getByRole('button', {name: 'Go to next month'}).click();
+    await expect(month(page, 'February 2027')).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.getByRole('button', {name: 'Only TST'}).click();
+    await expect(weeks(page).first()).toBeVisible();
+    await releaseOf(page, 'TST', '154', 'Wed 3 Feb').click();
+    await expect.poll(() => month(page, 'February 2027').evaluate(({scrollLeft}) => scrollLeft)).toBe(0);
 });
