@@ -90,14 +90,16 @@
         flex: 1;
         min-width: 0;
         overflow: hidden;
-        font: 700 16px/1.3 var(--narrow);
+        font-size: 15px;
+        line-height: 1.3;
         text-align: left;
         text-overflow: ellipsis;
     }
 
     .environment-now {
         color: var(--muted);
-        font: 600 14px/1 var(--narrow);
+        font-size: 14px;
+        line-height: 1;
         font-variant-numeric: tabular-nums;
     }
 

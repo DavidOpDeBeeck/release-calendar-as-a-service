@@ -2,14 +2,11 @@
 @import "@fontsource/barlow/500.css";
 @import "@fontsource/barlow/600.css";
 @import "@fontsource/barlow/700.css";
-@import "@fontsource/barlow-semi-condensed/600.css";
-@import "@fontsource/barlow-semi-condensed/700.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme inline {
     --font-sans: Barlow, sans-serif;
-    --font-narrow: 'Barlow Semi Condensed', sans-serif;
     --color-bg: var(--bg);
     --color-surface: var(--surface);
     --color-raised: var(--raised);
@@ -54,7 +51,6 @@
         --days-h: 32px;
         --pill-h: 24px;
         --line-h: 3px;
-        --narrow: 'Barlow Semi Condensed', sans-serif;
         --slide: cubic-bezier(.3, 0, .1, 1);
         --pop: cubic-bezier(.2, .8, .2, 1);
         --fast: 120ms;
@@ -101,18 +97,20 @@
         font-size: 16px;
         font-weight: 500;
         line-height: 1.45;
+        word-spacing: 1px;
         -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
     }
 
-    h1, h2, h3 {
-        letter-spacing: -.01em;
+    b {
+        font-weight: 600;
     }
 
     button, input {
         font: inherit;
         color: inherit;
         letter-spacing: inherit;
+        word-spacing: inherit;
     }
 
     :focus-visible {

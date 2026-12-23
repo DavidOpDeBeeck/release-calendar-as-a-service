@@ -85,6 +85,21 @@ test('marks the line you point at', async ({page, isMobile}) => {
     await expect(prd).toHaveCSS('background-color', before);
 });
 
+test('grows the release you point at around a number that stays put', async ({page, isMobile}) => {
+    test.skip(isMobile);
+    await page.goto('/webshop');
+    const release = releaseOf(page, 'PRD', '120', 'Fri 15 Jan');
+    const shape = () => release.evaluate(pill => getComputedStyle(pill, '::before').clipPath);
+    const number = release.getByText('120');
+    await page.waitForFunction(() => document.getAnimations().every(({playState}) => playState === 'finished'));
+    const [before, place] = [await shape(), await number.boundingBox()];
+    await release.hover();
+    await expect.poll(shape).toBe('inset(0px round 99px)');
+    expect(await number.boundingBox()).toEqual(place);
+    await chooser(page).hover();
+    await expect.poll(shape).toBe(before);
+});
+
 test('closes what is open with Escape, and only then shows all', async ({page}) => {
     await page.goto('/webshop');
     await releaseOf(page, 'PRD', '120', 'Fri 15 Jan').click();

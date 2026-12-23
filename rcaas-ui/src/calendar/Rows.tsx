@@ -12,11 +12,13 @@ import Run from './Run.tsx';
 export type Place = { month: string; day: string; part: number; top: number };
 
 const STEPS = 4;
-const LONG_NAME = 11;
+const LONG_NAME = 5.8;
 const REACH = 120;
 const LONGEST_MONTH = 31;
 const RESTS_AFTER = 150;
 const GLIDES_ON = 220;
+
+const widthOf = (name: string) => [...name].reduce((width, letter) => width + (letter === ' ' ? .25 : /[\p{Lu}\p{N}]/u.test(letter) ? .67 : .56), 0);
 
 export default function Rows(props: { days: Day[]; place: Place; arrived: () => void }) {
     const {month, look, stay, moveMonthsWith} = useProject();
@@ -37,7 +39,7 @@ export default function Rows(props: { days: Day[]; place: Place; arrived: () => 
         if (days) return (days.find(({today}) => today) ?? days[0]).lanes;
         return months.specifications().map(({version: {environment, color}}) => ({environment, color, release: false, first: false, late: false}));
     });
-    const longest = () => Math.max(...lanes().map(({environment}) => environment.length));
+    const longest = () => Math.max(...lanes().map(({environment}) => widthOf(environment)));
     const digits = createMemo<number>((before = 0) => Math.max(before, ...loaded().flatMap(({days}) => days[days.length - 1].lanes.map(({value}) => value?.length ?? 0))));
 
     let view!: HTMLElement;
@@ -166,7 +168,7 @@ export default function Rows(props: { days: Day[]; place: Place; arrived: () => 
 }
 
 const Name = (props: { lane: Lane }) => (
-    <span class="rows-name" title={props.lane.environment} data-long={props.lane.environment.length > LONG_NAME ? '' : undefined}>
+    <span class="rows-name" title={props.lane.environment} data-long={widthOf(props.lane.environment) > LONG_NAME ? '' : undefined}>
         <b>{props.lane.environment}</b>{' '}<span>{props.lane.value ?? '–'}</span>
     </span>
 );

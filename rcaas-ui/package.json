@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
-    "@fontsource/barlow-semi-condensed": "^5.3.1",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.6",
     "solid-js": "^2.0.6"

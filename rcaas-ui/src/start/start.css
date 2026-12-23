@@ -12,7 +12,7 @@
         font-size: clamp(20px, var(--fitting), var(--largest));
         font-weight: 700;
         line-height: 1.14;
-        letter-spacing: -.03em;
+        letter-spacing: -.015em;
         white-space: nowrap;
     }
 
@@ -33,8 +33,7 @@
         min-width: 0;
         height: 1.02em;
         padding: 0 .34em;
-        font: 700 .82em/1 var(--narrow);
-        letter-spacing: -.01em;
+        font-size: .82em;
     }
 
     .fades {
@@ -159,7 +158,6 @@
 
     .passing-day[data-today] {
         color: var(--sun-ink);
-        font-weight: 700;
     }
 
     .passing-release {
@@ -183,7 +181,8 @@
         gap: 7px;
         padding: 0 12px 0 max(20px, calc((100% - 1180px) / 2));
         background: linear-gradient(var(--v), var(--v)) 0 50% / 100% var(--line-h) no-repeat, var(--bg);
-        font: 600 19px/1 var(--narrow);
+        font-size: 18px;
+        line-height: 1;
     }
 
     .passing-name > * {
