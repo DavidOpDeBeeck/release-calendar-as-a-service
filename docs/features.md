@@ -20,7 +20,7 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
 - In the settings you add a release for an environment: its first version, start date, days between releases and one of
   nine colours.
 - From the start date on, the version goes up by one every so many days. There's nothing to fill in per release.
-- You delete a release with one click.
+- You remove an environment with one click.
 
 ## Reschedulings
 

@@ -2,7 +2,7 @@
 
 A [web app](#web-app) in `rcaas-ui`, a server in `rcaas-api` and a [database](#database). Pictures:
 [who uses it](../diagrams/Context%20Diagram.png), [the parts](../diagrams/Container%20Diagram.png) and
-[the server's modules](../diagrams/Module%20Structure.png).
+[the server's modules](../diagrams/Module%20Structure.png). The second one still says React, the web app is in Solid.
 
 ## Modules
 
@@ -80,10 +80,16 @@ listed in `master.xml`.
 
 | Folder in `rcaas-ui/src` | Holds |
 |---|---|
-| `pages` | The start page `/` and a project's page `/:id` |
-| `action-bar`, `calendar`, `settings`, `project` | The parts of those pages |
-| `queries` | Every request to the server, and the sentences for its messages |
+| `App.tsx`, `ProjectPage.tsx`, `start` | The routes: the start page `/` and a project's page `/:id` |
+| `bar`, `calendar`, `settings` | The parts of a project's page |
+| `controls` | Buttons, fields, the drawer, icons and the pill that a version is in |
+| `api.ts` | Every request to the server, and the sentences for its messages |
+| `project.ts` | The project and month on the page, and saving a change |
 | `domain` | The types of what the server sends, and `YearMonth` |
+
+`app.css` names the colours for light and dark, and Tailwind has them as `bg-surface` or `text-muted`. The nine colours
+of versions are `--v-red` and so on. `colourOf` sets one as `--v` on an element, and `--on` is then black or white,
+whichever is easier to read on it.
 
 nginx serves the build and passes `/api` on to the server.
 

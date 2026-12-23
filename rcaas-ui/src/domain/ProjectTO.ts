@@ -1,4 +1,4 @@
-import {ReleaseSpecificationTO} from "./ReleaseTO.ts";
+import type {ReleaseSpecificationTO} from './ReleaseTO.ts';
 
 export interface ProjectTO {
     projectId: string;

@@ -1,4 +1,4 @@
-import {VersionTO} from "./VersionTO.ts";
+import type {VersionTO} from './VersionTO.ts';
 
 export type Rescheduling = {
     from: string;
@@ -14,7 +14,7 @@ export type ReleaseSpecificationTO = {
 }
 
 export type SprintBasedReleaseSpecificationTO = {
-    version: VersionTO;
+    version: Omit<VersionTO, 'value'> & { value: number };
     startDate: string;
     sprintLength: number;
     reschedulings: Rescheduling[];
