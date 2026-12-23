@@ -6,9 +6,10 @@ import {DateField, Message} from '../controls/fields.tsx';
 import {Pill} from '../controls/Pill.tsx';
 import type {Stop} from '../controls/Thread.tsx';
 import {addDays, daysBetween, formatDate} from '../dates.ts';
-import {useProject} from '../project.ts';
+import {useProject, type Specification} from '../project.ts';
 import {createForm} from './form.ts';
 import {Preview} from './Preview.tsx';
+import {keyOf} from './unfolded.ts';
 
 const PICKS = 4;
 
@@ -18,24 +19,32 @@ const problemsOf = ({from, to}: Record<'from' | 'to', string>) => ({
 });
 const dayOr = (date: string, otherwise: string) => addDays(date, 0) ? formatDate(date) : otherwise;
 
-type NewReschedulingProps = { index: number; done: () => void };
+const indexOf = (all: Specification[], specification: Specification) => all.findIndex(each => keyOf(each) === keyOf(specification));
+
+type NewReschedulingProps = { specification: Specification; done: () => void };
 
 export default function NewRescheduling(props: NewReschedulingProps & { now: ReturnType<typeof createEnvironmentsNow> }) {
+    const {specifications} = useProject();
     return (
-        <Errored fallback={<Form index={props.index} done={props.done} coming={[]}/>}>
+        <Errored fallback={<Form specification={props.specification} done={props.done} coming={[]}/>}>
             <Loading fallback={<div class="grid flex-1 place-content-center text-muted"><span class="spin static"/></div>}>
-                <Form index={props.index} done={props.done} coming={props.now.environments()[props.index]?.coming ?? []}/>
+                <Form specification={props.specification} done={props.done} coming={props.now.environments()[indexOf(specifications(), props.specification)]?.coming ?? []}/>
             </Loading>
         </Errored>
     );
 }
 
 function Form(props: NewReschedulingProps & { coming: Coming[] }) {
-    const {save, specifications} = useProject();
-    const {environment, color} = untrack(() => specifications()[props.index].version);
+    const {save} = useProject();
+    const specification = untrack(() => props.specification);
+    const {environment, color} = specification.version;
     const coming = untrack(() => props.coming);
     const form = createForm({from: coming[0]?.date ?? '', to: ''}, problemsOf, async rescheduling => {
-        await save(all => all.map((each, i) => i === props.index ? {...each, reschedulings: [...each.reschedulings, rescheduling]} : each));
+        await save(all => {
+            const index = indexOf(all, specification);
+            if (index < 0) throw new Error(`${environment} isn’t in the settings anymore.`);
+            return all.map((each, i) => i === index ? {...each, reschedulings: [...each.reschedulings, rescheduling]} : each);
+        });
         props.done();
     });
     const version = () => coming.find(({date}) => date === form.values().from)?.value ?? '?';

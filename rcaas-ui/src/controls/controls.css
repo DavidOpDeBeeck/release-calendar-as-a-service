@@ -253,6 +253,10 @@
         white-space: nowrap;
     }
 
+    .pill-name {
+        word-spacing: .08em;
+    }
+
     .pill b {
         font-weight: 700;
     }

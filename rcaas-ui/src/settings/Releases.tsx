@@ -1,4 +1,5 @@
 import {createSignal, For, Show, useContext} from 'solid-js';
+import {COLOURS} from '../colours.ts';
 import type {createEnvironmentsNow} from '../coming.ts';
 import {Button} from '../controls/Button.tsx';
 import {DrawerBody} from '../controls/Drawer.tsx';
@@ -14,8 +15,8 @@ type ReleasesProps = {
     now: ReturnType<typeof createEnvironmentsNow>;
     unfolded: Unfolded;
     latest: string;
-    add: () => void;
-    reschedule: (specification: Specification, index: number) => void;
+    add: (color: string) => void;
+    reschedule: (specification: Specification) => void;
 };
 
 export default function Releases(props: ReleasesProps) {
@@ -23,6 +24,7 @@ export default function Releases(props: ReleasesProps) {
     const theme = useContext(ThemeContext);
     const [error, setError] = createSignal('');
     const short = () => specifications().length > MOST_CARDS;
+    const unusedColour = () => COLOURS.find(colour => !specifications().some(({version}) => version.color === colour)) ?? COLOURS[0];
     const next = (index: number) => props.now.environments()[index]?.coming.find(({date}) => date > props.now.today());
 
     const change = async (to: (specifications: Specification[]) => Specification[]) => {
@@ -47,7 +49,7 @@ export default function Releases(props: ReleasesProps) {
                                          open={!short() || props.unfolded.has(specification())}
                                          latest={props.latest === keyOf(specification())}
                                          toggle={() => props.unfolded.toggle(specification())}
-                                         reschedule={() => props.reschedule(specification(), index())}
+                                         reschedule={() => props.reschedule(specification())}
                                          remove={() => void remove(index())}
                                          removeRescheduling={which => void removeRescheduling(index(), which)}/>
                         )}
@@ -55,7 +57,7 @@ export default function Releases(props: ReleasesProps) {
                 </div>
             </DrawerBody>
             <footer class="flex justify-between gap-2.5 border-t border-line px-6 pt-3 pb-5 max-md:px-4.5 max-md:pt-2.5 max-md:pb-[max(14px,env(safe-area-inset-bottom))]">
-                <Button kind="primary" icon="plus" onClick={() => props.add()}>Add a release</Button>
+                <Button kind="primary" icon="plus" onClick={() => props.add(unusedColour())}>Add a release</Button>
                 <Button class="md:hidden" icon={theme.dark() ? 'sun' : 'moon'} onClick={theme.toggle}>{theme.dark() ? 'Light' : 'Dark'}</Button>
             </footer>
         </div>

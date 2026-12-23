@@ -1,5 +1,4 @@
 import {Show, untrack} from 'solid-js';
-import {COLOURS} from '../colours.ts';
 import {DrawerBody, FormFoot} from '../controls/Drawer.tsx';
 import {ColourField, DateField, Message, NumberField, TextField} from '../controls/fields.tsx';
 import type {Stop} from '../controls/Thread.tsx';
@@ -28,10 +27,9 @@ const firstReleases = ({environment, version, startDate, sprintLength}: Values) 
     };
 });
 
-export default function NewRelease(props: { cancel: () => void; done: (added: Specification) => void }) {
-    const {save, specifications} = useProject();
-    const unused = untrack(() => COLOURS.find(colour => !specifications().some(({version}) => version.color === colour)));
-    const first = {environment: '', version: '', startDate: '', sprintLength: '', color: unused ?? COLOURS[0]};
+export default function NewRelease(props: { color: string; cancel: () => void; done: (added: Specification) => void }) {
+    const {save} = useProject();
+    const first = untrack(() => ({environment: '', version: '', startDate: '', sprintLength: '', color: props.color}));
     const form = createForm(first, problemsOf, async ({environment, version, startDate, sprintLength, color}) => {
         const added = {version: {environment, value: version, color}, startDate, sprintLength: Number(sprintLength), reschedulings: []};
         await save(all => [...all, added]);

@@ -1,17 +1,17 @@
-import {expect, test, THREE} from './calendar.ts';
+import {expect, releaseOf, test, THREE} from './calendar.ts';
 
 test.beforeEach(({server}) => server.add('webshop', 'Webshop', THREE));
 
 test('shows the releases of a month, and goes to another', async ({page, isMobile}) => {
     await page.goto('/webshop');
-    const day = (date: string) => page.locator(`[data-date="${date}"]`);
-    await expect(day('2027-01-14').getByText('14')).toHaveAttribute('aria-current', 'date');
-    await expect(day('2027-01-13').getByText('TST 123')).toBeVisible();
-    await expect(day('2027-01-15').getByText('PRD 120')).toBeVisible();
+    await expect(page.getByText('14', {exact: true})).toHaveAttribute('aria-current', 'date');
+    await expect(releaseOf(page, 'TST', '123', 'Wed 13 Jan')).toBeVisible();
+    await expect(releaseOf(page, 'PRD', '120', 'Fri 15 Jan')).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Today'})).toBeHidden();
 
     await page.getByRole('button', {name: 'Go to next month'}).click();
     await expect(page.getByText('February 2027')).toBeVisible();
-    await expect(day('2027-02-10').getByText('PRD 122')).toBeVisible();
+    await expect(releaseOf(page, 'PRD', '122', 'Wed 10 Feb')).toBeVisible();
 
     if (!isMobile) {
         await page.keyboard.press('ArrowLeft');
@@ -22,14 +22,12 @@ test('shows the releases of a month, and goes to another', async ({page, isMobil
     await expect(page.getByText('January 2027')).toBeVisible();
 });
 
-test('shows every version on every day, and remembers it', async ({page}) => {
+test('only shows weeks with a day of the month', async ({page}) => {
     await page.goto('/webshop');
-    const version = page.locator('[data-date="2027-01-20"]').getByText('PRD 120');
-    await expect(version).toBeHidden();
-    await page.getByRole('button', {name: 'Show all versions for each day'}).click();
-    await expect(version).toBeVisible();
-    await page.reload();
-    await expect(version).toBeVisible();
+    await expect(page.getByRole('region', {name: /^Week of/})).toHaveCount(5);
+    await page.getByRole('button', {name: 'Go to next month'}).click();
+    await expect(page.getByRole('region', {name: 'Week of 1 February'})).toBeVisible();
+    await expect(page.getByRole('region', {name: /^Week of/})).toHaveCount(4);
 });
 
 test('is light or dark, and remembers it', async ({page}) => {

@@ -1,5 +1,5 @@
 import type {Page} from '@playwright/test';
-import {connect, expect, test, THREE} from './calendar.ts';
+import {connect, expect, releaseOf, test, THREE} from './calendar.ts';
 import type {Release} from './server.ts';
 
 const SEVEN: Release[] = [
@@ -20,7 +20,6 @@ const openSettings = async (page: Page, project = 'webshop') => {
     await page.getByRole('button', {name: 'Show settings'}).click();
 };
 const environment = (page: Page, name: string) => page.getByRole('article').filter({has: page.getByRole('heading', {name})});
-const on = (page: Page, date: string) => page.locator(`[data-date="${date}"]`);
 const settle = (page: Page) => page.evaluate(() => Promise.all(document.getAnimations().map(({finished}) => finished.catch(() => undefined))));
 
 test('shows a card per environment, with what is in use and what comes next', async ({page}) => {
@@ -119,13 +118,13 @@ test('adds a release that others see too', async ({page, browser, server}) => {
     await page.getByRole('button', {name: 'Add release'}).click();
     await expect(environment(page, 'DEMO').getByText('Every 7 days since Tue 12 Jan, from version 7')).toBeInViewport();
     await page.getByRole('button', {name: 'Close'}).click();
-    await expect(on(page, '2027-01-19').getByText('DEMO 8')).toBeVisible();
+    await expect(releaseOf(page, 'DEMO', '8', 'Tue 19 Jan')).toBeVisible();
 
     const elsewhere = await browser.newContext();
     await connect(elsewhere, server);
     const other = await elsewhere.newPage();
     await openSettings(other, new URL(page.url()).pathname.slice(1));
-    await expect(on(other, '2027-01-19').getByText('DEMO 8')).toBeVisible();
+    await expect(releaseOf(other, 'DEMO', '8', 'Tue 19 Jan')).toBeVisible();
     await expect(environment(other, 'DEMO').getByText('DEMO 7')).toBeVisible();
     await elsewhere.close();
 });
@@ -185,11 +184,11 @@ test('moves an upcoming release, and back', async ({page}) => {
 
     await page.getByRole('button', {name: 'Move release'}).click();
     await expect(tst.getByText('Moved from Wed 27 Jan to Fri 29 Jan')).toBeVisible();
-    await expect(on(page, '2027-01-29').getByText('TST 124')).toBeVisible();
+    await expect(releaseOf(page, 'TST', '124', 'Fri 29 Jan')).toBeVisible();
 
     await tst.getByRole('button', {name: 'Delete rescheduling'}).click();
     await expect(tst.getByText('Moved from')).toBeHidden();
-    await expect(on(page, '2027-01-27').getByText('TST 124')).toBeVisible();
+    await expect(releaseOf(page, 'TST', '124', 'Wed 27 Jan')).toBeVisible();
 });
 
 test('comes back to the same open environment after moving a release', async ({page}) => {
@@ -220,7 +219,7 @@ test('removes an environment', async ({page}) => {
     await openSettings(page);
     await page.getByRole('button', {name: 'Remove ACC'}).click();
     await expect(page.getByRole('heading', {name: 'ACC'})).toBeHidden();
-    await expect(on(page, '2027-01-20').getByText(/ACC/)).toHaveCount(0);
+    await expect(page.getByRole('group', {name: 'ACC', includeHidden: true})).toHaveCount(0);
 });
 
 test('keeps the others open when an environment is removed', async ({page}) => {
@@ -265,6 +264,65 @@ test('keeps working when what comes next doesn’t load', async ({page}) => {
     await page.getByRole('button', {name: 'Move release'}).click();
     await expect(tst.getByText('Moved from Wed 27 Jan to Fri 29 Jan')).toBeVisible();
     await expect(tst.getByText('TST 123')).toBeVisible();
+});
+
+const holdNextProject = async (page: Page) => {
+    let arrive = () => {};
+    const arrived = new Promise<void>(resolve => arrive = resolve);
+    let asked = 0;
+    await page.route('**/projects/webshop', async route => {
+        if (route.request().method() === 'GET' && ++asked === 2) await arrived;
+        await route.fallback();
+    });
+    return arrive;
+};
+const openSettingsInFebruary = async (page: Page) => {
+    await page.goto('/webshop');
+    await page.getByRole('button', {name: 'Go to next month'}).click();
+    await page.getByRole('button', {name: 'Show settings'}).click();
+};
+
+test('keeps what you fill in while another month arrives', async ({page, server}) => {
+    const arrive = await holdNextProject(page);
+    await openSettingsInFebruary(page);
+    await page.getByRole('button', {name: 'Add a release'}).click();
+    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Version', {exact: true}).fill('7');
+    server.add('webshop', 'Webshop', [...THREE, {environment: 'UAT', version: 1, start: '2027-01-12', sprintLength: 7, color: 'red'}]);
+    arrive();
+    await expect(page.getByRole('group', {name: 'UAT', includeHidden: true})).not.toHaveCount(0);
+    await expect(page.getByLabel('Environment')).toHaveValue('DEMO');
+    await expect(page.getByLabel('Version', {exact: true})).toHaveValue('7');
+    await expect(page.getByLabel('Version', {exact: true})).toBeFocused();
+    await expect(page.getByRole('radio', {name: 'Red'})).toBeChecked();
+
+    await page.getByRole('button', {name: 'Cancel'}).click();
+    await expect(environment(page, 'UAT').getByText('Tue 19 Jan')).toBeVisible();
+});
+
+test('moves the release you chose when someone else removed another environment', async ({page, server}) => {
+    const arrive = await holdNextProject(page);
+    await openSettingsInFebruary(page);
+    await environment(page, 'ACC').getByRole('button', {name: 'Move a release'}).click();
+    server.add('webshop', 'Webshop', THREE.slice(1));
+    arrive();
+    await expect(page.getByRole('group', {name: 'Coming up for ACC'})).toBeVisible();
+    await page.getByLabel('To date').fill('2027-01-22');
+    await page.getByRole('button', {name: 'Move release'}).click();
+    await expect(environment(page, 'ACC').getByText('Moved from Wed 20 Jan to Fri 22 Jan')).toBeVisible();
+    await expect(environment(page, 'PRD').getByText('Moved from Wed 20 Jan')).toBeHidden();
+});
+
+test('says so when someone else removed the environment', async ({page, server}) => {
+    const arrive = await holdNextProject(page);
+    await openSettingsInFebruary(page);
+    await environment(page, 'PRD').getByRole('button', {name: 'Move a release'}).click();
+    server.add('webshop', 'Webshop', THREE.slice(0, 2));
+    arrive();
+    await page.getByLabel('From date').fill('2027-01-27');
+    await page.getByLabel('To date').fill('2027-01-29');
+    await page.getByRole('button', {name: 'Move release'}).click();
+    await expect(page.getByRole('alert')).toHaveText('PRD isn’t in the settings anymore.');
 });
 
 test('changes between light and dark in the settings on a phone', async ({page, isMobile}) => {
