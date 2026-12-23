@@ -18,21 +18,26 @@ export default function Run(props: RunProps) {
     const lane = createMemo(() => props.day.lanes[props.lane]);
     const inUse = () => props.startsRow && lane().value !== undefined && !lane().release;
     const starts = () => !props.before?.lanes[props.lane]?.value;
+    const free = () => Math.min(props.day.weekday, props.room - 1);
     const slid = () => lane().movedFrom ? Math.min(daysBetween(lane().movedFrom!, props.day.date), props.daysBefore) : 0;
     const moved = () => lane().movedFrom ? `moved from ${formatDate(lane().movedFrom!)}`
         : lane().movedAway ? `${lane().movedAway!.value} moved to ${formatDate(lane().movedAway!.to)}` : undefined;
     const title = () => [`${lane().environment} ${lane().value ?? ''}`.trim(), moved()].filter(Boolean).join(', ');
     return (
-        <span class="run" title={title()} style={{'--slid': `${slid()}`, '--room': `${props.room}`}}
+        <span class="run" title={title()} style={{'--slid': `${slid()}`, '--room': `${props.room}`, '--free': `${free()}`, '--back': `${props.day.weekday}`}}
               data-on={flag(lane().value)} data-first={flag(lane().release && starts() && !lane().movedFrom)}
               data-late={flag(lane().late)} data-from={flag(lane().movedAway)}
               data-other={flag(props.day.otherMonth)} data-slid={flag(slid())}
-              data-start={flag(props.startsRow)} data-named={flag(props.startsRow || starts())}>
+              data-start={flag(props.startsRow)} data-named={flag(props.startsRow || starts())}
+              data-opens={flag(!props.startsRow && starts())} data-tight={flag(props.room === 1)}>
             <Show when={inUse()}>
                 <Pill kind="now" environment={lane().environment} version={lane().value}/>
             </Show>
             <Show when={lane().movedAway}>
-                {away => <><Pill kind="gone" environment={inUse() ? undefined : lane().environment} version={away().value}/> <Said>{`would be ${formatDate(props.day.date)}`}</Said></>}
+                {away => <>
+                    <span class="contents" aria-hidden="true"><Pill kind="gone" environment={inUse() ? undefined : lane().environment} version={away().value}/></span>{' '}
+                    <Said>{`${lane().environment} ${away().value} would be ${formatDate(props.day.date)}, moved to ${formatDate(away().to)}`}</Said>
+                </>}
             </Show>
             <Show when={lane().release}>
                 <Pill kind="release" environment={lane().environment} version={lane().value}/> <Said>{[`on ${formatDate(props.day.date)}`, moved()].filter(Boolean).join(', ')}</Said>
