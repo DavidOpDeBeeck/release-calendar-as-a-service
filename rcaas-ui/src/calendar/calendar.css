@@ -219,7 +219,11 @@
         max-width: calc(var(--room) * 100% - 26px);
     }
 
-    .week .run[data-start][data-from] .pill[data-kind=now] {
+    .week .run[data-crowded] .pill[data-kind=gone] {
+        display: none;
+    }
+
+    .week .run[data-start][data-from]:not([data-crowded]) .pill[data-kind=now] {
         max-width: calc(var(--room) * 100% - 86px);
     }
 
@@ -359,6 +363,11 @@
 
         .week .run[data-start][data-from] .pill[data-kind=now] {
             max-width: calc(var(--room) * 100% + 50% - 24px);
+        }
+
+        .week .run[data-start]:not([data-named]) .pill {
+            max-width: calc(100% - 3px);
+            padding: 0 2px;
         }
 
         .week .run[data-leads] {

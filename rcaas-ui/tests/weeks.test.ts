@@ -79,13 +79,15 @@ const apart = async (pills: Locator) => {
 for (const width of [360, 800, 1280]) {
     test(`keeps long names off the next release, ${width} wide`, async ({page, server}) => {
         await page.setViewportSize({width, height: 700});
-        server.add('webshop', 'Webshop', [every('PRODUCTION-EUROPE', 123, '2027-01-05', 1), every('CUSTOMER-NORTH', 123, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}})]);
+        server.add('webshop', 'Webshop', [every('PRODUCTION-EUROPE', 123, '2027-01-05', 1), every('CUSTOMER-NORTH', 123, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}}),
+            every('BUILD', 123456, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}}), every('CUSTOMER-SOUTH', 123, '2027-01-13', 14, {moved: {'2027-01-13': '2027-01-15'}})]);
         await page.goto('/webshop');
         const pills = lanesOf(page, '11 January', 'PRODUCTION-EUROPE').locator('.pill');
         await expect(pills).toHaveCount(7);
         await expect.poll(() => apart(pills)).toBe(true);
         const moved = lanesOf(page, '11 January', 'CUSTOMER-NORTH');
-        await expect.poll(() => apart(moved.locator('.pill'))).toBe(true);
+        for (const environment of ['CUSTOMER-NORTH', 'BUILD', 'CUSTOMER-SOUTH'])
+            await expect.poll(() => apart(lanesOf(page, '11 January', environment).locator('.pill'))).toBe(true);
         await expect(moved.getByText('CUSTOMER-NORTH 124 would be Mon 11 Jan, moved to Tue 12 Jan')).toBeAttached();
     });
 }
