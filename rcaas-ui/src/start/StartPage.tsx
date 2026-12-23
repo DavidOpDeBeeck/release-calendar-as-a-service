@@ -52,6 +52,7 @@ export default function StartPage() {
         <main class="flex min-h-dvh flex-col overflow-x-clip">
             <div class="m-auto grid w-[min(100%-40px,1180px)] grid-cols-1 justify-items-start pt-10 pb-8 max-md:mt-[5vh] max-md:pt-6 max-md:pb-14">
                 <h1 class="sr-only">Release Calendar: know what’s out, and what’s next.</h1>
+                <p class="sr-only">It shows which version each environment uses, and on which day the next one comes.</p>
                 <Sentence name={start.name().trim()} days={days}/>
                 <NameForm start={start} setInField={setInField}/>
             </div>
@@ -89,7 +90,7 @@ const NameForm = (props: { start: Start; setInField: (inField: boolean) => void 
     <form class="name-form" onSubmit={props.start.submit} novalidate
           onFocusIn={event => props.setInField(event.target instanceof HTMLInputElement)}
           onFocusOut={() => props.setInField(false)}>
-        <TextField label="Project name" placeholder="Webshop" value={props.start.name()} write={props.start.write} error={props.start.error()}/>
+        <TextField label="Project name" placeholder="Webshop" value={props.start.name()} write={props.start.write} error={props.start.error()} readonly={props.start.busy()}/>
         <Button kind="primary" type="submit" icon="arrow-right" label="Create project" busy={props.start.busy()}>Create</Button>
     </form>
 );

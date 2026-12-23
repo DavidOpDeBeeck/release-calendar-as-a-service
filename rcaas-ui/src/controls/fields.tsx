@@ -19,11 +19,11 @@ const Field = (props: { id: string; label: string; error?: string; children: Ele
     </div>
 );
 
-export function TextField(props: FieldProps) {
+export function TextField(props: FieldProps & { readonly?: boolean }) {
     const id = createUniqueId();
     return (
         <Field id={id} label={props.label} error={props.error}>
-            <input id={id} type="text" autocomplete="off" value={props.value} placeholder={props.placeholder}
+            <input id={id} type="text" autocomplete="off" value={props.value} placeholder={props.placeholder} readonly={props.readonly}
                    aria-invalid={props.error ? 'true' : undefined} aria-describedby={props.error ? `${id}-error` : undefined}
                    onInput={event => props.write(event.currentTarget.value)}/>
         </Field>
@@ -31,10 +31,11 @@ export function TextField(props: FieldProps) {
 }
 
 const MOST_DIGITS = 9;
+const MOST = 10 ** MOST_DIGITS - 1;
 
 export function NumberField(props: FieldProps & { unit?: string; min?: number }) {
     const id = createUniqueId();
-    const step = (by: number) => props.write(String(Math.max(props.min ?? 0, (Number(props.value) || 0) + by)));
+    const step = (by: number) => props.write(String(Math.min(MOST, Math.max(props.min ?? 0, (Number(props.value) || 0) + by))));
     const press = (event: KeyboardEvent) => {
         const by = {ArrowUp: 1, ArrowDown: -1}[event.key];
         if (!by) return;

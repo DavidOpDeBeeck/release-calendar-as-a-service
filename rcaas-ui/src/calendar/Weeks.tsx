@@ -7,19 +7,23 @@ import Run from './Run.tsx';
 export default function Weeks(props: { days: Day[] }) {
     const [near, setNear] = createSignal<string | undefined>(undefined);
     const rows = createMemo(() => [0, 1, 2, 3, 4, 5].filter(row => weekOf(props.days, row).some(({otherMonth}) => !otherMonth)));
+    const isEmpty = (lane: number, row: number) => !weekOf(props.days, row).some(({lanes}) => lanes[lane].value !== undefined || lanes[lane].movedAway);
+    const firstRows = createMemo(() => props.days[0].lanes.map((_, lane) => rows().find(row => !isEmpty(lane, row))));
     return <>
         <div class="weekdays">
             <For each={WEEKDAYS}>{name => <span>{name.slice(0, 3)}</span>}</For>
         </div>
         <div class="weeks">
-            <For each={rows()}>{row => <Week days={props.days} row={row} near={near()} setNear={setNear}/>}</For>
+            <For each={rows()}>{row => <Week days={props.days} row={row} isEmpty={lane => isEmpty(lane, row)} startsIn={lane => firstRows()[lane] === row} near={near()} setNear={setNear}/>}</For>
         </div>
     </>;
 }
 
 const weekOf = (days: Day[], row: number) => days.slice(row * 7, row * 7 + 7);
 
-function Week(props: Near & { days: Day[]; row: number }) {
+type WeekProps = Near & { days: Day[]; row: number; isEmpty: (lane: number) => boolean; startsIn: (lane: number) => boolean };
+
+function Week(props: WeekProps) {
     const week = createMemo(() => weekOf(props.days, props.row));
     const lanes = () => week()[0].lanes;
     const daysUntilNext = (lane: number, after: number) => {
@@ -39,8 +43,8 @@ function Week(props: Near & { days: Day[]; row: number }) {
             </div>
             <Repeat count={lanes().length}>
                 {lane => (
-                    <Line lane={lanes()[lane]} position={lane} order={props.row} tabbable={!props.row}
-                          empty={!week().some(({lanes}) => lanes[lane].value !== undefined || lanes[lane].movedAway)} near={props.near} setNear={props.setNear}>
+                    <Line lane={lanes()[lane]} position={lane} order={props.row} tabbable={props.startsIn(lane)} empty={props.isEmpty(lane)}
+                          near={props.near} setNear={props.setNear}>
                         <For each={week()} keyed={({date}) => date}>
                             {day => <Run day={day()} before={props.days[day().index - 1]} lane={lane} daysBefore={day().weekday} room={daysUntilNext(lane, day().weekday)} named={namedOn(lane) === day().weekday} startsRow={!day().weekday}/>}
                         </For>

@@ -21,7 +21,7 @@ export class InventedServer {
     private readonly projects = new Map<string, ProjectTO>();
     private answering = 0;
 
-    constructor(private readonly today: string) {
+    constructor(public today: string) {
     }
 
     add(projectId: string, name: string, releases: Release[]) {

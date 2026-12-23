@@ -92,6 +92,12 @@
             display: none;
         }
     }
+
+    @media (width < 24rem) {
+        .bar-month {
+            font-size: 15.5px;
+        }
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

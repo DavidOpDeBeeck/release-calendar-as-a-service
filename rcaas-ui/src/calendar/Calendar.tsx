@@ -27,7 +27,9 @@ export default function Calendar() {
     };
     createEffect(() => [month(), inRows()], () => {
         if (focused === undefined || document.activeElement !== document.body) return;
-        main.querySelector<HTMLElement>(`.sheets > .sheet [data-position="${focused}"] .only`)?.focus({preventScroll: true});
+        const button = main.querySelector<HTMLElement>(`.sheets > .sheet [data-position="${focused}"] .only`);
+        button?.focus({preventScroll: true});
+        queueMicrotask(() => button?.parentElement?.scrollIntoView({block: 'nearest', inline: 'nearest'}));
     });
 
     return (

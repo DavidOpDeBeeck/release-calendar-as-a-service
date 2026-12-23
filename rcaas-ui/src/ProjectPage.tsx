@@ -47,9 +47,11 @@ function Project() {
         <ChoiceContext value={createChoice()}>
             <div class="flex min-h-dvh flex-col">
                 <Bar openSettings={() => setSettings({name: 'list'})}><Chooser now={now}/></Bar>
-                <WithTrouble><Calendar/></WithTrouble>
+                <WithTrouble>
+                    <Calendar/>
+                    <Show when={!specifications().length}><NothingPlanned addRelease={() => setSettings({name: 'release', color: COLOURS[0]})}/></Show>
+                </WithTrouble>
                 <Showing now={now}/>
-                <Show when={!specifications().length}><NothingPlanned addRelease={() => setSettings({name: 'release', color: COLOURS[0]})}/></Show>
                 <Settings now={now} view={settings()} show={setSettings}/>
             </div>
         </ChoiceContext>

@@ -11,7 +11,10 @@ export function createChoice() {
     const shows = (name: string) => !active() || chosen().includes(name);
     const clear = () => void setNames([]);
 
-    createEffect(all, all => void setNames(names => names.every(name => all.includes(name)) ? names : names.filter(name => all.includes(name))));
+    createEffect(all, all => void setNames(names => {
+        const left = names.filter(name => all.includes(name));
+        return left.length === all.length ? [] : left.length === names.length ? names : left;
+    }));
 
     onSettled(() => {
         const press = ({key, repeat}: KeyboardEvent) => {

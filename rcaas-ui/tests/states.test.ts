@@ -57,3 +57,18 @@ test('takes you from an empty project to its first release', async ({page, serve
     await expect(page.getByRole('heading', {name: 'PRD'})).toBeVisible();
     await expect(nothingPlanned).toBeHidden();
 });
+
+test('leaves the bar and “Try again” free when nothing is planned', async ({page, server}) => {
+    await page.setViewportSize({width: 360, height: 300});
+    server.add('webshop', 'Webshop', []);
+    await page.goto('/webshop');
+    await expect(page.getByRole('heading', {name: 'Nothing planned yet'})).toBeVisible();
+    await page.getByRole('button', {name: 'Go to next month'}).click({trial: true, timeout: 2000});
+    await page.getByRole('button', {name: 'Show settings'}).click({trial: true, timeout: 2000});
+
+    await page.setViewportSize({width: 360, height: 568});
+    await page.route('**/calendar?*', route => route.abort());
+    await page.reload();
+    await page.getByRole('button', {name: 'Try again'}).click({trial: true, timeout: 5000});
+    await expect(page.getByRole('heading', {name: 'Nothing planned yet'})).toHaveCount(0);
+});

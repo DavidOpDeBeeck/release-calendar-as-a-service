@@ -40,3 +40,32 @@ test('is light or dark, and remembers it', async ({page, isMobile}) => {
     await page.reload();
     await expect(html).toHaveAttribute('data-theme', 'dark');
 });
+
+test('goes back to this month and keeps the keyboard in the bar', async ({page}) => {
+    await page.setViewportSize({width: 360, height: 700});
+    await page.goto('/webshop');
+    for (let i = 0; i < 8; i++) await page.getByRole('button', {name: 'Go to next month'}).click();
+    await expect(page.getByText('September 2027')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await page.getByRole('button', {name: 'Today'}).press('Enter');
+    await expect(page.getByText('January 2027')).toBeVisible();
+    await expect(page.getByRole('button', {name: 'Go to previous month'})).toBeFocused();
+});
+
+test('fits the longest month on a small phone', async ({page}) => {
+    await page.setViewportSize({width: 360, height: 640});
+    await page.goto('/webshop');
+    for (let month = 1; month < 9; month++) await page.getByRole('button', {name: 'Go to next month'}).click();
+    const september = page.getByText('September 2027');
+    await expect(september).toBeVisible();
+    expect(await september.evaluate(({scrollWidth, clientWidth}) => scrollWidth - clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('goes on to the next day by itself', async ({page, server}) => {
+    await page.goto('/webshop');
+    await expect(page.locator('time[aria-current=date]')).toHaveText('14');
+    server.today = '2027-01-15';
+    await page.clock.setFixedTime('2027-01-15T07:00');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(page.locator('time[aria-current=date]')).toHaveText('15');
+});

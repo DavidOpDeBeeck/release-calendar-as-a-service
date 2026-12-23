@@ -20,7 +20,7 @@ export const Waiting = () => (
 );
 
 export const NothingPlanned = (props: { addRelease: () => void }) => (
-    <div class="nothing-planned fixed inset-x-0 bottom-[14vh] z-10 mx-auto grid max-h-[calc(100dvh-2rem)] w-[min(420px,calc(100%-2rem))] justify-items-center gap-2 overflow-auto rounded-[20px] bg-raised px-6 pt-7 pb-6 text-center shadow-[0_16px_50px_rgb(9_18_48/.16),0_0_0_1px_var(--line)] max-md:bottom-5">
+    <div class="nothing-planned fixed inset-x-0 bottom-(--up) z-4 mx-auto grid max-h-[calc(100dvh-var(--bar-h)-var(--up)-.5rem)] w-[min(420px,calc(100%-2rem))] justify-items-center gap-2 overflow-auto rounded-[20px] bg-raised px-6 pt-7 pb-6 text-center shadow-[0_16px_50px_rgb(9_18_48/.16),0_0_0_1px_var(--line)] [--up:14vh] max-md:[--up:1.25rem]">
         <Mark/>
         <h2 class="mt-2 text-2xl font-bold">Nothing planned yet</h2>
         <p class="text-balance text-muted">Add an environment with its first release, and the calendar fills in the rest.</p>

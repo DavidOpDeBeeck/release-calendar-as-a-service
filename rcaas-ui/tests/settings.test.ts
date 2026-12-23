@@ -34,7 +34,7 @@ test('shows a card per environment, with what is in use and what comes next', as
     const tst = environment(page, 'TST');
     await expect(tst.getByText('TST 123')).toBeVisible();
     await expect(tst.getByText('Wed 27 Jan')).toBeVisible();
-    await expect(tst.getByText('Every 14 days since Wed 4 Nov 2026, from version 118')).toBeVisible();
+    await expect(tst.getByText('Every 14 days since Wed 4 Nov, from version 118')).toBeVisible();
     await expect(environment(page, 'PRD').getByText('Moved from Wed 13 Jan to Fri 15 Jan')).toBeVisible();
 });
 
@@ -407,10 +407,12 @@ test('waits with the next change until what comes next is there too', async ({pa
     await page.waitForTimeout(500);
     arrive();
     await expect(environment(page, 'TST')).toHaveCount(0);
+    await expect(environment(page, 'ACC')).toBeVisible();
+    await page.getByRole('button', {name: 'Remove ACC'}).click();
+    await expect(environment(page, 'ACC')).toHaveCount(0);
     await page.reload();
     await page.getByRole('button', {name: 'Show settings'}).click();
-    await expect(environment(page, 'PRD')).toBeVisible();
-    await expect(environment(page, 'TST')).toHaveCount(0);
+    await expect(page.getByRole('article').getByRole('heading')).toHaveText(['PRD']);
 });
 
 test('keeps the drawer open when selecting text ends outside it', async ({page, isMobile}) => {
@@ -438,13 +440,54 @@ test('keeps the focus in the settings when the last one is removed', async ({pag
 });
 
 test('opens the settings of a project with a sprint of zero days', async ({page, server}) => {
-    server.add('webshop', 'Webshop', [{...THREE[0], sprintLength: 0}, THREE[1]]);
+    server.add('webshop', 'Webshop', [{...THREE[0], start: '2025-11-05', sprintLength: 0}, THREE[1]]);
     await page.goto('/webshop');
     await expect(page.getByRole('heading', {name: 'The calendar didn’t load'})).toBeVisible();
     await page.getByRole('button', {name: 'Show settings'}).click();
-    await expect(page.getByText('since Wed 4 Nov 2026')).toBeVisible();
+    await expect(page.getByText('since Wed 5 Nov 2025')).toBeVisible();
+    await expect(page.getByText('since Wed 11 Nov,')).toBeVisible();
     await page.getByRole('button', {name: 'Remove TST'}).click();
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByRole('button', {name: 'Close'}).click();
     await expect(releaseOf(page, 'ACC', '121', 'Wed 6 Jan')).toBeVisible();
+});
+
+test('moves the release of the environment you chose, also with the same name and start', async ({page, server}) => {
+    server.add('webshop', 'Webshop', [THREE[0], {...THREE[0], version: 218}]);
+    await openSettings(page);
+    await environment(page, 'TST').nth(1).getByRole('button', {name: 'Move a release'}).click();
+    await expect(page.getByRole('group', {name: 'Coming up for TST'}).getByText('224')).toBeVisible();
+    await page.getByLabel('To date').fill('2027-01-29');
+    await page.getByRole('button', {name: 'Move release'}).click();
+    await expect(environment(page, 'TST').nth(1).getByText('Moved from')).toBeVisible();
+    await expect(environment(page, 'TST').nth(0).getByText('Moved from')).toHaveCount(0);
+});
+
+test('knows what is in use on the next day', async ({page, server}) => {
+    await openSettings(page);
+    await expect(environment(page, 'PRD').getByText('PRD 119')).toBeVisible();
+    server.today = '2027-01-15';
+    await page.clock.setFixedTime('2027-01-15T07:00');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(environment(page, 'PRD').getByText('PRD 120')).toBeVisible();
+});
+
+test('leaves the version open when two moves become one', async ({page, server}) => {
+    server.add('webshop', 'Webshop', [{...THREE[0], moved: {'2027-01-13': '2027-01-26'}}]);
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Move a release'}).click();
+    await page.getByLabel('From date').fill('2027-01-27');
+    await page.getByLabel('To date').fill('2027-01-29');
+    await expect(page.locator('.stop[data-kind=gone] b')).toHaveText('124');
+    await expect(page.locator('.stop[data-kind=release] b')).toHaveText('?');
+});
+
+test('takes a version of at most nine digits', async ({page}) => {
+    await openSettings(page);
+    await page.getByRole('button', {name: 'Add a release'}).click();
+    const version = page.getByLabel('Version', {exact: true});
+    await version.fill('9999999991');
+    await expect(version).toHaveValue('999999999');
+    await version.press('ArrowUp');
+    await expect(version).toHaveValue('999999999');
 });

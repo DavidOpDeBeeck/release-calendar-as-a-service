@@ -37,7 +37,7 @@ test('says so when the server doesn’t answer', async ({page, server}) => {
 test('tells what a calendar does, also to a screen reader', async ({page}) => {
     await page.goto('/');
     await expect(page.getByRole('heading', {name: 'Release Calendar: know what’s out, and what’s next.'})).toBeAttached();
-    await expect(page.getByRole('paragraph')).toHaveCount(0);
+    await expect(page.getByRole('paragraph')).toHaveText(['It shows which version each environment uses, and on which day the next one comes.']);
     await expect(sentence(page)).toHaveText(FIRST);
 });
 
@@ -103,3 +103,35 @@ test('keeps the field in place while you type, also a long name', async ({page})
     expect(await field.boundingBox()).toEqual(place);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('goes on through the days at midnight', async ({page}) => {
+    await page.clock.install({time: '2027-01-31T23:59:57'});
+    await page.goto('/');
+    await page.clock.runFor(REST);
+    const days = await page.locator('.passing-day').allTextContents();
+    const start = days.indexOf('1', days.indexOf('31'));
+    expect(days.slice(start, start + 12)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']);
+    expect(days.filter(day => day === '10').length).toBe(2);
+});
+
+test('keeps the name while the project is made', async ({page, server}) => {
+    server.slowness = 800;
+    await page.goto('/');
+    const field = page.getByLabel('Project name');
+    await field.fill('Webshop');
+    await field.press('Enter');
+    await expect(field).toHaveJSProperty('readOnly', true);
+    await expect(page.getByRole('heading', {name: 'Webshop'})).toBeVisible();
+});
+
+for (const width of [1280, 1920, 2560]) {
+    test(`keeps the names off the release of today, ${width} wide`, async ({page, isMobile}) => {
+        test.skip(isMobile);
+        await page.setViewportSize({width, height: 900});
+        await openWithClock(page);
+        await page.clock.runFor(REST);
+        await page.clock.runFor(2000);
+        const name = await page.locator('.passing-name').first().evaluate(name => name.getBoundingClientRect().right);
+        await expect.poll(() => page.locator('.passing-release:not([data-past])').first().evaluate(release => release.getBoundingClientRect().left)).toBeGreaterThan(name - 13);
+    });
+}

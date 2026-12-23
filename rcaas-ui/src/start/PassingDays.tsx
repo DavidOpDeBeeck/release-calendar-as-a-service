@@ -6,12 +6,10 @@ import {LINES, versionOn, type Line} from './days.ts';
 const BEFORE = 16;
 const SHOWN = 54;
 
-const dayOfMonth = (daysFromNow: number) => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysFromNow).getDate();
-};
+const dayOfMonth = (from: Date, days: number) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + days).getDate();
 
 export function PassingDays(props: { today: number }) {
+    const opened = new Date();
     const days = createMemo(() => Array.from({length: SHOWN}, (_, index) => props.today - BEFORE + index));
     return (
         <div class="passing" aria-hidden="true" style={{'--today': `${props.today}`}}>
@@ -21,7 +19,7 @@ export function PassingDays(props: { today: number }) {
                         {day => (
                             <span class="passing-day" style={{'--day': `${day}`}}
                                   data-today={day === props.today ? '' : undefined}
-                                  data-past={day < props.today ? '' : undefined}>{dayOfMonth(day)}</span>
+                                  data-past={day < props.today ? '' : undefined}>{dayOfMonth(opened, day)}</span>
                         )}
                     </For>
                 </div>

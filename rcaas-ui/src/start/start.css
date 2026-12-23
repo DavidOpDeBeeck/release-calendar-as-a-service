@@ -85,7 +85,7 @@
 
     .passing {
         --day-width: clamp(38px, 4.6vw, 72px);
-        --now: max(150px, 24vw);
+        --now: max(150px, 24vw, calc((100vw - 1180px) / 2 + 170px));
         --pill-h: 32px;
         position: relative;
         padding-bottom: clamp(28px, 8vh, 84px);
