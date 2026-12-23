@@ -1,7 +1,7 @@
 import {createEffect, type Element} from 'solid-js';
 import {Button, IconButton} from './Button.tsx';
 
-export function Drawer(props: { open: boolean; title: string; close: () => void; children: Element }) {
+export function Drawer(props: { open: boolean; title: string; close: () => void; closed?: () => void; children: Element }) {
     let dialog!: HTMLDialogElement;
     let content!: HTMLDivElement;
     let pressed: EventTarget | null = null;
@@ -13,7 +13,10 @@ export function Drawer(props: { open: boolean; title: string; close: () => void;
         if (before && dialog.open) (content.querySelector<HTMLElement>('form input') ?? content).focus();
     });
     return (
-        <dialog ref={dialog} class="drawer" aria-label={props.title} onClose={() => props.close()}
+        <dialog ref={dialog} class="drawer" aria-label={props.title} onClose={() => {
+                    props.close();
+                    props.closed?.();
+                }}
                 onPointerDown={event => pressed = event.target}
                 onClick={event => event.target === dialog && pressed === dialog && props.close()}>
             <div ref={content} class="flex h-full flex-col outline-0" tabindex="-1" autofocus>

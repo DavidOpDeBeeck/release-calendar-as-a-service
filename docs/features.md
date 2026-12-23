@@ -4,6 +4,7 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
 
 ## Projects
 
+- The start page shows what a calendar does with three invented environments, and with the name you type.
 - Anyone starts a project with only a name, without an account.
 - A project has its own link. Whoever has the link can see the calendar and change it.
 
@@ -27,6 +28,7 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
   nine colours. The first colour nobody uses is chosen already, and you see the first three releases while you fill it in.
 - There's at least one day between two releases.
 - From the start date on, the version goes up by one every so many days. There's nothing to fill in per release.
+- A project without releases says so, and takes you straight to adding the first one.
 - The settings show for each environment which version is in use and what comes next. With more than five environments,
   each is one line that opens in place.
 - You remove an environment with one click.

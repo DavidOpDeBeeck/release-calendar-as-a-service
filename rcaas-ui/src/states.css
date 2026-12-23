@@ -1,0 +1,69 @@
+@layer components {
+    .mark {
+        display: inline-grid;
+        gap: 8px;
+        width: 80px;
+    }
+
+    .mark-line {
+        position: relative;
+        height: 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--v) 45%, transparent);
+    }
+
+    .mark-line::after {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: calc(var(--n) * 24px);
+        width: 30px;
+        height: 16px;
+        border-radius: 99px;
+        background: var(--v);
+    }
+
+    .waiting {
+        animation: waiting-appear 200ms 300ms backwards;
+    }
+
+    .waiting .mark-line::after {
+        left: 0;
+        animation: mark-along 1s cubic-bezier(.6, 0, .4, 1) calc(var(--n) * 140ms) infinite alternate;
+    }
+
+    .nothing-planned {
+        animation: view 400ms var(--slide) backwards;
+    }
+
+    .broken-line {
+        width: 120px;
+        height: 10px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--v-blue) 0 38px, transparent 38px 46px, var(--v-blue) 46px 52px, transparent 52px 60px, var(--v-blue) 60px 66px, transparent 66px 82px, var(--v-blue) 82px);
+    }
+}
+
+@keyframes waiting-appear {
+    from {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@keyframes mark-along {
+    to {
+        translate: 50px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .waiting {
+        animation-delay: 300ms !important;
+    }
+
+    .waiting .mark-line::after {
+        left: calc(var(--n) * 24px);
+        animation: breathe 1.6s ease-in-out infinite !important;
+    }
+}

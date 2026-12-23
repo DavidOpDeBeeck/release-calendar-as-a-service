@@ -2,6 +2,7 @@ import {useParams} from '@solidjs/router';
 import {createSignal, Errored, Loading, Show, type Element} from 'solid-js';
 import Bar from './bar/Bar.tsx';
 import Calendar from './calendar/Calendar.tsx';
+import {COLOURS} from './colours.ts';
 import {createLayout, LayoutContext} from './calendar/layout.ts';
 import {createEnvironmentsNow} from './coming.ts';
 import {ChoiceContext, createChoice} from './environments/choice.ts';
@@ -9,7 +10,7 @@ import Chooser from './environments/Chooser.tsx';
 import Showing from './environments/Showing.tsx';
 import {createProjectState, ProjectContext, useProject} from './project.ts';
 import Settings, {type SettingsView} from './settings/Settings.tsx';
-import {Trouble, Waiting} from './states.tsx';
+import {NothingPlanned, Trouble, Waiting} from './states.tsx';
 import {useTitle} from './title.ts';
 
 export default function ProjectPage() {
@@ -39,7 +40,7 @@ function WithTrouble(props: { children: Element }) {
 }
 
 function Project() {
-    const {project} = useProject();
+    const {project, specifications} = useProject();
     const [settings, setSettings] = createSignal<SettingsView | undefined>(undefined);
     const now = createEnvironmentsNow();
     const choice = createChoice();
@@ -48,7 +49,10 @@ function Project() {
         <ChoiceContext value={choice}><LayoutContext value={createLayout(choice.lines)}>
             <div class="flex min-h-dvh flex-col">
                 <Bar openSettings={() => setSettings({name: 'list'})}><Chooser now={now}/></Bar>
-                <WithTrouble><Calendar/></WithTrouble>
+                <WithTrouble>
+                    <Calendar/>
+                    <Show when={!specifications().length}><NothingPlanned addRelease={() => setSettings({name: 'release', color: COLOURS[0]})}/></Show>
+                </WithTrouble>
                 <Showing now={now}/>
                 <Settings now={now} view={settings()} show={setSettings}/>
             </div>

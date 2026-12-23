@@ -19,11 +19,11 @@ const Field = (props: { id: string; label: string; error?: string; children: Ele
     </div>
 );
 
-export function TextField(props: FieldProps) {
+export function TextField(props: FieldProps & { readonly?: boolean }) {
     const id = createUniqueId();
     return (
         <Field id={id} label={props.label} error={props.error}>
-            <input id={id} type="text" autocomplete="off" value={props.value} placeholder={props.placeholder}
+            <input id={id} type="text" autocomplete="off" value={props.value} placeholder={props.placeholder} readonly={props.readonly}
                    aria-invalid={props.error ? 'true' : undefined} aria-describedby={props.error ? `${id}-error` : undefined}
                    onInput={event => props.write(event.currentTarget.value)}/>
         </Field>
