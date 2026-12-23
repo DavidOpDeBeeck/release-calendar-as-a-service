@@ -1,6 +1,6 @@
 @layer components {
     .calendar {
-        --lane-h: 29px;
+        --lane-h: 30px;
         --page: var(--bg);
         --spare: 0px;
         position: relative;
@@ -10,15 +10,15 @@
     }
 
     .calendar[data-layout=weeks][data-size=some] {
-        --lane-h: 25px;
-        --pill-h: 21px;
-        --pill-text: 13.5px;
+        --lane-h: 28px;
+        --pill-h: 22px;
+        --pill-text: 14px;
     }
 
     .calendar[data-layout=weeks][data-size=many] {
-        --lane-h: 21px;
-        --pill-h: 18px;
-        --pill-text: 12.5px;
+        --lane-h: 25px;
+        --pill-h: 20px;
+        --pill-text: 13px;
     }
 
     .calendar[data-active] {
@@ -149,7 +149,7 @@
         padding: 0;
         background: var(--sun);
         color: var(--sun-ink) !important;
-        font-weight: 700;
+        font-weight: 600;
     }
 
     .lane {
@@ -242,12 +242,23 @@
     }
 
     .run .pill {
-        transition: scale 320ms var(--pop);
+        transition: box-shadow var(--fast), background-color var(--fast);
+    }
+
+    .run .pill[data-kind=release]::before {
+        content: '';
+        position: absolute;
+        inset: -2.5px;
+        z-index: -1;
+        border-radius: 99px;
+        background: inherit;
+        clip-path: inset(2.5px round 99px);
+        transition: clip-path 180ms ease-out;
     }
 
     .week .pill {
         max-width: calc(100% - 6px);
-        font-size: var(--pill-text, 15px);
+        font-size: var(--pill-text, 14.5px);
     }
 
     .week .run[data-opens] .pill {
@@ -286,7 +297,8 @@
         box-shadow: 0 0 0 4px var(--bg);
     }
 
-    .run[data-other] .pill {
+    .run[data-other] .pill,
+    .run[data-other] .pill[data-kind=now] .pill-name {
         color: var(--muted);
     }
 
@@ -304,8 +316,8 @@
     }
 
     @media (hover: hover) {
-        .run .pill[data-kind=release]:hover {
-            scale: 1.1;
+        .run .pill[data-kind=release]:hover::before {
+            clip-path: inset(0 round 99px);
         }
     }
 
@@ -330,7 +342,7 @@
         animation: draw 520ms cubic-bezier(.45, 0, .15, 1) backwards calc(var(--row) * 45ms);
     }
 
-    .sheets > .sheet .pill[data-kind=release] {
+    :is(.sheets > .sheet, .runs[data-opening]) .pill[data-kind=release] {
         animation: pop 320ms var(--pop) backwards calc(var(--row) * 45ms + 320ms);
     }
 
@@ -338,7 +350,7 @@
         container-type: inline-size;
     }
 
-    .sheets > .sheet .run[data-slid] .pill[data-kind=release] {
+    :is(.sheets > .sheet, .runs[data-opening]) .run[data-slid] .pill[data-kind=release] {
         animation: slide-in 700ms var(--slide) backwards calc(var(--row) * 45ms + 620ms);
     }
 
@@ -398,8 +410,7 @@
         .week .run[data-start] .pill {
             max-width: calc(var(--room) * 100% + 50% - 24px);
             margin-left: 2px;
-            font-size: min(13px, var(--pill-text, 13px));
-            letter-spacing: -.01em;
+            font-size: 13px;
         }
 
         .week .run[data-start][data-from] .pill[data-kind=now] {

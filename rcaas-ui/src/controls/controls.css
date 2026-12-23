@@ -28,7 +28,6 @@
     .btn.primary {
         padding: 0 1.25em;
         color: var(--sun-ink);
-        font-weight: 700;
         --btn: var(--sun);
         --btn-hover: #ffd34d;
         --btn-active: #efb400;
@@ -248,17 +247,11 @@
         height: var(--pill-h);
         padding: 0 .62em;
         border-radius: 99px;
-        font: 600 15px/1 var(--narrow);
+        font-size: 14.5px;
+        font-weight: 600;
+        line-height: 1;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
-    }
-
-    .pill-name {
-        word-spacing: .08em;
-    }
-
-    .pill b {
-        font-weight: 700;
     }
 
     .pill[data-kind=release] {
@@ -269,6 +262,10 @@
     .pill[data-kind=now] {
         background: var(--under, var(--bg));
         color: var(--muted);
+    }
+
+    .pill[data-kind=now] .pill-name {
+        color: var(--ink);
     }
 
     .pill[data-kind=gone] {

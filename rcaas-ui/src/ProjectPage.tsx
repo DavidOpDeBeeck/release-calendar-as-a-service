@@ -46,7 +46,7 @@ function Project() {
     const choice = createChoice();
     useTitle(() => project().name);
     return (
-        <ChoiceContext value={choice}><LayoutContext value={createLayout(choice.lines)}>
+        <ChoiceContext value={choice}><LayoutContext value={createLayout(() => specifications().length)}>
             <div class="flex min-h-dvh flex-col">
                 <Bar openSettings={() => setSettings({name: 'list'})}><Chooser now={now}/></Bar>
                 <WithTrouble>

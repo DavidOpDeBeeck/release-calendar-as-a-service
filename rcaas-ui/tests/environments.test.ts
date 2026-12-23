@@ -1,5 +1,5 @@
 import type {Page} from '@playwright/test';
-import {EIGHTEEN, expect, releaseOf, test, THREE} from './calendar.ts';
+import {dayOf, drawn, EIGHTEEN, expect, monthOf as month, releaseOf, runsOf, test, THREE} from './calendar.ts';
 
 test.beforeEach(({server}) => {
     server.add('webshop', 'Webshop', THREE);
@@ -11,7 +11,6 @@ const list = (page: Page) => page.getByRole('dialog', {name: 'Environments'});
 const pick = (page: Page, name: string) => list(page).getByRole('button', {name, exact: true}).click();
 const showing = (page: Page) => page.getByRole('status');
 const weeks = (page: Page) => page.getByRole('region', {name: /^Week of/});
-const month = (page: Page, name: string) => page.getByRole('region', {name, exact: true});
 
 test('chooses two environments, and shows all again', async ({page}) => {
     await page.goto('/webshop');
@@ -86,6 +85,21 @@ test('marks the line you point at', async ({page, isMobile}) => {
     await expect(prd).toHaveCSS('background-color', before);
 });
 
+test('grows the release you point at around a number that stays put', async ({page, isMobile}) => {
+    test.skip(isMobile);
+    await page.goto('/webshop');
+    const release = releaseOf(page, 'PRD', '120', 'Fri 15 Jan');
+    const shape = () => release.evaluate(pill => getComputedStyle(pill, '::before').clipPath);
+    const number = release.getByText('120');
+    await page.waitForFunction(() => document.getAnimations().every(({playState}) => playState === 'finished'));
+    const [before, place] = [await shape(), await number.boundingBox()];
+    await release.hover();
+    await expect.poll(shape).toBe('inset(0px round 99px)');
+    expect(await number.boundingBox()).toEqual(place);
+    await chooser(page).hover();
+    await expect.poll(shape).toBe(before);
+});
+
 test('closes what is open with Escape, and only then shows all', async ({page}) => {
     await page.goto('/webshop');
     await releaseOf(page, 'PRD', '120', 'Fri 15 Jan').click();
@@ -108,26 +122,56 @@ test('gives more than five environments a row each, and fewer the weeks', async 
     await expect(weeks(page)).toHaveCount(0);
     await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(18);
     await expect(month(page, 'January 2027').getByText('PRD FR', {exact: true}).first()).toBeInViewport({ratio: 1});
-    await expect(month(page, 'January 2027').getByText('14', {exact: true})).toBeInViewport({ratio: 1});
+    await expect(dayOf(page, '2027-01-14')).toBeInViewport({ratio: 1});
     await expect(releaseOf(page, 'ACC NL', '134', 'Mon 18 Jan')).toBeVisible();
-    await expect(page.getByRole('group', {name: 'ACC NL'}).getByText('133', {exact: true})).toBeInViewport();
+    await expect(page.getByRole('group', {name: 'ACC NL'}).locator('.rows-name').getByText('133')).toBeInViewport();
 
-    await page.getByRole('button', {name: 'Only ACC NL'}).click();
+    await page.goto('/webshop');
     await expect(weeks(page)).toHaveCount(5);
-    await expect(month(page, 'January 2027')).toHaveCount(0);
-    await expect(page.getByRole('button', {name: 'All instead of ACC NL'}).first()).toBeVisible();
-    await releaseOf(page, 'ACC NL', '134', 'Mon 18 Jan').click();
-    await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(18);
+});
+
+test('stays in rows when you choose a line, and when you see all again', async ({page}) => {
+    await page.goto('/portal');
+    const rows = month(page, 'January 2027').getByRole('group');
+    await page.getByRole('button', {name: 'Only ACC NL'}).click();
+    await expect(rows).toHaveCount(1);
+    await expect(weeks(page)).toHaveCount(0);
+    await expect(releaseOf(page, 'ACC NL', '134', 'Mon 18 Jan')).toBeVisible();
+    await chooser(page).click();
+    await pick(page, 'TST');
+    await page.keyboard.press('Escape');
+    await expect(rows).toHaveCount(2);
+    await expect(weeks(page)).toHaveCount(0);
+    await showing(page).getByRole('button', {name: 'Show all'}).click();
+    await expect(rows).toHaveCount(18);
+});
+
+test('keeps the row you press in view while the others fold away and come back', async ({page, server, isMobile}) => {
+    test.skip(isMobile);
+    server.add('forty', 'Forty', Array.from({length: 40}, (_, i) => ({...EIGHTEEN[i % 18], environment: `E${i + 1}`})));
+    await page.goto('/forty');
+    const name = page.getByRole('group', {name: 'E30', exact: true}).locator('.rows-name');
+    const height = async () => Math.round((await name.boundingBox())!.y);
+    const topOfRows = async () => page.locator('.rows-corner').evaluate(corner => Math.round(corner.getBoundingClientRect().bottom) + 1);
+    await page.locator('.rows').evaluate(view => view.scrollTop = 700);
+    await expect(name).toBeInViewport({ratio: 1});
+    await page.getByRole('button', {name: 'Only E30', exact: true}).click();
+    await expect.poll(height).toBe(await topOfRows());
+    await expect(name).toBeInViewport({ratio: 1});
+    await page.getByRole('button', {name: 'All instead of E30'}).click();
+    await page.waitForTimeout(500);
+    await expect(name).toBeInViewport({ratio: 1});
+    await expect(page.getByRole('group', {name: 'E31', exact: true}).locator('.rows-name')).toBeInViewport({ratio: 1});
 });
 
 test('shows the version on the first day of another month, and all its days', async ({page}) => {
     await page.goto('/portal');
-    const tst = page.locator('.sheets > .sheet').getByRole('group', {name: 'TST'});
+    const tst = page.getByRole('group', {name: 'TST'});
     await expect(tst.locator('.rows-name')).toHaveText('TST 151');
     await page.getByRole('button', {name: 'Go to next month'}).click();
     await expect(month(page, 'February 2027')).toBeVisible();
     await expect(tst.locator('.rows-name')).toHaveText('TST 153');
-    await expect(tst.locator('.run')).toHaveCount(28);
+    await expect((await runsOf(tst)).locator('.run')).toHaveCount(28);
 });
 
 test('shows moved releases, a late first one and the same name twice in rows', async ({page, server}) => {
@@ -141,17 +185,17 @@ test('shows moved releases, a late first one and the same name twice in rows', a
     ]);
     await page.goto('/moves');
     const line = (name: string) => month(page, 'January 2027').getByRole('group', {name, exact: true});
-    const thread = (name: string, day: number) => line(name).locator('.run').nth(day - 1).evaluate(run => getComputedStyle(run, '::before').backgroundImage);
+    const thread = async (name: string, day: number) => (await runsOf(line(name))).locator('.run').nth(day - 1).evaluate(run => getComputedStyle(run, '::before').backgroundImage);
     await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(7);
 
     await expect(line('START').locator('.rows-name')).toHaveText('START –');
-    await expect(line('START').locator('.pill[data-kind=gone]')).toBeVisible();
+    await expect((await runsOf(line('START'))).locator('.pill[data-kind=gone]')).toBeVisible();
     await expect(releaseOf(page, 'START', '5', 'Fri 15 Jan')).toBeVisible();
     expect(await thread('START', 11)).toBe('none');
     expect(await thread('START', 13)).toContain('repeating-linear-gradient');
 
     await expect(line('FIRST').locator('.rows-name')).toHaveText('FIRST 8');
-    await expect(line('FIRST').locator('.run').first()).toContainText('FIRST 8 would be Fri 1 Jan, moved to Tue 5 Jan');
+    await expect((await runsOf(line('FIRST'))).locator('.run').first()).toContainText('FIRST 8 would be Fri 1 Jan, moved to Tue 5 Jan');
     await expect(releaseOf(page, 'FIRST', '8', 'Tue 5 Jan')).toBeVisible();
     expect(await thread('FIRST', 3)).toContain('repeating-linear-gradient');
 
@@ -166,9 +210,10 @@ test('keeps rows apart that have the same name, version and color', async ({page
     server.add('same', 'Same', [...THREE, {...qa, start: '2027-01-04'}, {...qa, start: '2027-01-13'}, {...qa, environment: 'DAILY', version: 12345, start: '2027-01-05', sprintLength: 1}]);
     await page.goto('/same');
     const rows = month(page, 'January 2027').getByRole('group', {name: 'QA'});
-    await expect(rows.nth(0).locator('.pill[data-kind=release]')).toHaveText(['QA 1', 'QA 2']);
-    await expect(rows.nth(1).locator('.pill[data-kind=release]')).toHaveText(['QA 1', 'QA 2']);
-    await expect(rows.nth(0).locator('.run').nth(12).locator('.pill')).toHaveCount(0);
+    const [one, other] = [await runsOf(rows.nth(0)), await runsOf(rows.nth(1))];
+    await expect(one.locator('.pill[data-kind=release]')).toHaveText(['QA 1', 'QA 2']);
+    await expect(other.locator('.pill[data-kind=release]')).toHaveText(['QA 1', 'QA 2']);
+    await expect(one.locator('.run').nth(12).locator('.pill')).toHaveCount(0);
     await chooser(page).click();
     await expect(list(page).getByRole('button', {name: 'QA'}).nth(0)).toHaveAccessibleDescription('1 next 2 Mon 18 Jan');
     await expect(list(page).getByRole('button', {name: 'QA'}).nth(1)).toHaveAccessibleDescription('1 next 2 Wed 27 Jan');
@@ -189,10 +234,10 @@ test('keeps the days and the names in view with more rows than fit', async ({pag
     await january.getByRole('button', {name: 'Only E40'}).focus();
     await expect(january.getByRole('group', {name: 'E40'})).toBeInViewport();
     await expect(january.getByRole('group', {name: 'E1', exact: true})).not.toBeInViewport();
-    await expect(january.getByText('14', {exact: true})).toBeInViewport({ratio: 1});
+    await expect(dayOf(page, '2027-01-14')).toBeInViewport({ratio: 1});
     await expect(page.getByRole('heading', {name: 'Forty'})).toBeInViewport({ratio: 1});
-    await january.evaluate(view => view.scrollTo({left: 300, behavior: 'instant'}));
-    expect(await january.evaluate(({scrollLeft}) => scrollLeft)).toBe(300);
+    await january.evaluate(view => view.scrollBy({left: 200, behavior: 'instant'}));
+    await expect(dayOf(page, '2027-01-12')).not.toBeInViewport();
     await expect(january.getByText('E40', {exact: true}).first()).toBeInViewport({ratio: 1});
 });
 
@@ -290,19 +335,22 @@ test('fits the bar on a small phone', async ({page, isMobile}) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
-test('goes sideways through the days by keyboard before it goes to the next month', async ({page, isMobile}) => {
+test('goes sideways through the days by keyboard when a month doesn’t fit', async ({page, isMobile}) => {
     test.skip(isMobile);
     await page.setViewportSize({width: 600, height: 700});
     await page.goto('/portal');
     const january = month(page, 'January 2027');
-    await january.evaluate(view => view.scrollTo({left: 0}));
+    await expect(dayOf(page, '2027-01-14')).toBeInViewport({ratio: 1});
     await page.getByRole('button', {name: 'Only TST'}).focus();
+    const before = await january.evaluate(({scrollLeft}) => scrollLeft);
     await page.keyboard.press('ArrowRight');
-    await expect.poll(() => january.evaluate(({scrollLeft}) => scrollLeft)).toBeGreaterThan(20);
+    await expect.poll(() => january.evaluate(({scrollLeft}) => scrollLeft)).toBeGreaterThan(before + 20);
     await expect(january).toBeVisible();
-    await january.evaluate(view => view.scrollTo({left: view.scrollWidth}));
-    await page.keyboard.press('ArrowRight');
-    await expect(month(page, 'February 2027')).toBeVisible();
+    await expect(async () => {
+        await page.keyboard.press('ArrowRight');
+        await expect(month(page, 'February 2027')).toBeVisible({timeout: 100});
+    }).toPass();
+    await expect(page.getByRole('button', {name: 'Only TST'})).toBeFocused();
 });
 
 test('comes back to the row you were on, also far down', async ({page, server, isMobile}) => {
@@ -369,6 +417,7 @@ test('changes a small calendar to rows, and remembers it', async ({page, isMobil
     await changeLayout(page, isMobile, 'Show a row for each environment');
     await expect(month(page, 'January 2027').getByRole('group')).toHaveCount(3);
     await expect(releaseOf(page, 'PRD', '120', 'Fri 15 Jan')).toBeVisible();
+    await drawn(page);
     await releaseOf(page, 'PRD', '120', 'Fri 15 Jan').click();
     await expect(month(page, 'January 2027')).toBeVisible();
     await page.reload();
@@ -451,12 +500,15 @@ test('keeps the keyboard where you are', async ({page, isMobile}) => {
 test('starts another month at its first day after going back and forth', async ({page}) => {
     await page.setViewportSize({width: 600, height: 700});
     await page.goto('/portal');
-    await expect.poll(() => month(page, 'January 2027').evaluate(({scrollLeft}) => scrollLeft)).toBeGreaterThan(100);
+    await expect(dayOf(page, '2027-01-12')).toBeInViewport({ratio: 1});
+    await expect(dayOf(page, '2027-01-01')).not.toBeInViewport();
     await page.getByRole('button', {name: 'Go to next month'}).click();
     await expect(month(page, 'February 2027')).toBeVisible();
     await page.waitForTimeout(400);
-    await page.getByRole('button', {name: 'Only TST'}).click();
+    await changeLayout(page, true, 'Show weeks');
     await expect(weeks(page).first()).toBeVisible();
-    await releaseOf(page, 'TST', '154', 'Wed 3 Feb').click();
-    await expect.poll(() => month(page, 'February 2027').evaluate(({scrollLeft}) => scrollLeft)).toBe(0);
+    await changeLayout(page, true, 'Show a row for each environment');
+    await expect(month(page, 'February 2027')).toBeVisible();
+    await expect(dayOf(page, '2027-02-01')).toBeInViewport({ratio: 1});
+    await expect(dayOf(page, '2027-02-20')).not.toBeInViewport();
 });

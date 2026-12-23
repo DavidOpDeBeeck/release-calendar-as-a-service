@@ -13,13 +13,15 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
 - It shows the weeks with a day of the month, with the days of other months, weekends and today marked.
 - Each environment has a line in its own colour. A release is on its day, with its version.
 - Every week starts with the version that's in use on each environment.
-- More than five environments get a row each for the whole month, with their name and the version in use on the left.
+- More than five environments get a row each, with their name and the version in use on the left. The days run on from one
+  month into the next: drag them left or right, swipe or scroll. The month at the top is the one you see most of.
 - You can change to rows or to weeks yourself, with a button in the bar, or in the settings on a phone. Each calendar
   remembers it on your device.
 - A release that moved shows where it was, and the line is dashed until its new day.
-- You go to another month with the buttons or the left and right arrow keys. In another month, Today brings you back.
+- You go to another month with the buttons or the left and right arrow keys. When a month doesn’t fit in rows, those keys go
+  sideways through the days. In another month, Today brings you back.
 - You choose which environments you see from a list that says what's in use and what's next. Press a line to see only that
-  one, and again to see all.
+  one, and again to see all. The calendar stays in weeks or in rows, however few you choose.
 - While something is left out, it says what you're looking at, with a way back to all.
 
 ## Releases

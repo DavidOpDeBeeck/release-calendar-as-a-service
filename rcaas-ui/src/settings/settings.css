@@ -3,7 +3,7 @@
         scrollbar-gutter: stable;
     }
 
-    .environment {
+    .environments .environment {
         background: var(--surface);
         --under: var(--surface);
     }
