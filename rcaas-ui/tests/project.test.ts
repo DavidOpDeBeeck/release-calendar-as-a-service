@@ -114,6 +114,15 @@ test('goes back to this month and keeps the keyboard in the bar', async ({page})
     await expect(page.getByRole('button', {name: 'Go to previous month'})).toBeFocused();
 });
 
+test('fits the longest month on a small phone', async ({page}) => {
+    await page.setViewportSize({width: 360, height: 640});
+    await page.goto('/webshop');
+    for (let month = 1; month < 9; month++) await page.getByRole('button', {name: 'Go to next month'}).click();
+    const september = page.getByText('September 2027');
+    await expect(september).toBeVisible();
+    expect(await september.evaluate(({scrollWidth, clientWidth}) => scrollWidth - clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test('goes on to the next day by itself', async ({page, server}) => {
     await page.goto('/webshop');
     await expect(page.locator('time[aria-current=date]')).toHaveText('14');
