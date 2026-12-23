@@ -51,9 +51,11 @@ differ from it:
 |---|---|
 | One project with a package per layer | [A Gradle project per layer](#modules) |
 | `Get<Thing>Query` | `Find<Thing>Query`, or what it does, as in `GenerateCalendarQuery` |
+| Commands and queries in `drivingport.command` and `.query` | Together in `drivingport.project` |
+| Interceptors in `infrastructure` | In `application.observability` |
 | One handler class per subject, such as `TicketQueryHandler` | One `UseCase` class per command or query |
 | Query results in `drivingport.transferobject` | In `core/transfer-object`, as the database [saves them](#database) too |
-| A message checks its own values | It only refuses what the server itself should have filled in. The domain checks what people enter, so they get every message at once. |
+| A message checks its own values | It only refuses what the server itself should have filled in. The domain checks what people enter, and has the messages for it. |
 | `@Aggregate`, loaded from its events | `Project` is loaded and saved whole. Its history isn't needed. |
 | Flyway | [Liquibase](#database) |
 | Who acted is the `Principal` | There are no accounts, so nobody knows. |
