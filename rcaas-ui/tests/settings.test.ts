@@ -107,11 +107,12 @@ test('keeps the focus in the settings when the last one is removed', async ({pag
 });
 
 test('opens the settings of a project with a sprint of zero days', async ({page, server}) => {
-    server.add('webshop', 'Webshop', [{...THREE[0], sprintLength: 0}, THREE[1]]);
+    server.add('webshop', 'Webshop', [{...THREE[0], start: '2025-11-05', sprintLength: 0}, THREE[1]]);
     await page.goto('/webshop');
     await expect(page.getByRole('heading', {name: 'The calendar didn’t load'})).toBeVisible();
     await page.getByRole('button', {name: 'Show settings'}).click();
-    await expect(page.getByText('since Wed 4 Nov 2026')).toBeVisible();
+    await expect(page.getByText('since Wed 5 Nov 2025')).toBeVisible();
+    await expect(page.getByText('since Wed 11 Nov,')).toBeVisible();
     await page.getByRole('button', {name: 'Remove TST'}).click();
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByRole('button', {name: 'Close'}).click();
