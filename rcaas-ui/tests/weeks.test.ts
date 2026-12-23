@@ -76,7 +76,7 @@ const apart = async (pills: Locator) => {
     return boxes.slice(1).every((box, i) => box.x >= boxes[i].x + boxes[i].width);
 };
 
-for (const width of [360, 800, 1280]) {
+for (const width of [360, 800, 1280, 1440]) {
     test(`keeps long names off the next release, ${width} wide`, async ({page, server}) => {
         await page.setViewportSize({width, height: 700});
         server.add('webshop', 'Webshop', [every('PRODUCTION-EUROPE', 123, '2027-01-05', 1), every('CUSTOMER-NORTH', 123, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}}),
@@ -91,6 +91,14 @@ for (const width of [360, 800, 1280]) {
         await expect(moved.getByText('CUSTOMER-NORTH 124 would be Mon 11 Jan, moved to Tue 12 Jan')).toBeAttached();
     });
 }
+
+test('crosses out a long version too, where there is room', async ({page, server}) => {
+    await page.setViewportSize({width: 1440, height: 800});
+    server.add('webshop', 'Webshop', [every('BUILD', 123456, '2027-01-04', 7, {moved: {'2027-01-11': '2027-01-12'}})]);
+    await page.goto('/webshop');
+    await expect(lanesOf(page, '11 January', 'BUILD').locator('.pill[data-kind=gone]')).toBeVisible();
+    await expect(lanesOf(page, '11 January', 'BUILD').locator('.pill[data-kind=now]')).toBeVisible();
+});
 
 test('says which environment it is where a line starts, also on a phone', async ({page, server}) => {
     await page.setViewportSize({width: 360, height: 700});
