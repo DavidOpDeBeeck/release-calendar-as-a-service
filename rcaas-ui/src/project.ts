@@ -30,6 +30,7 @@ export function createProjectState(id: () => string) {
     };
 
     return {
+        id,
         today,
         project,
         calendar,

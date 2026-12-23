@@ -17,7 +17,7 @@ export default function Bar(props: { openSettings: () => void }) {
             <h1 class="bar-project">{project().name}</h1>
             <Button class={['bar-today', {away: !isThisMonth()}]} kind={isThisMonth() ? 'quiet' : 'primary'} onClick={backToThisMonth}>Today</Button>
             <Months/>
-            <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" onClick={theme.toggle}/>
+            <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" class="max-md:hidden" onClick={theme.toggle}/>
             <IconButton icon="gear-six" label="Show settings" kind="quiet" onClick={() => props.openSettings()}/>
         </header>
     );
