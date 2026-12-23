@@ -40,4 +40,4 @@ What people can do in Release Calendar. Keep it to one line per promise, and upd
 
 ## Look
 
-- Light or dark, as your device has it until you choose. On a phone you choose it in the settings, too.
+- Light or dark, as your device has it until you choose. On a phone you do that in the settings.

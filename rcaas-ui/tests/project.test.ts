@@ -30,7 +30,8 @@ test('only shows weeks with a day of the month', async ({page}) => {
     await expect(page.getByRole('region', {name: /^Week of/})).toHaveCount(4);
 });
 
-test('is light or dark, and remembers it', async ({page}) => {
+test('is light or dark, and remembers it', async ({page, isMobile}) => {
+    test.skip(isMobile, 'On a phone the button is in the settings.');
     await page.goto('/webshop');
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'light');
