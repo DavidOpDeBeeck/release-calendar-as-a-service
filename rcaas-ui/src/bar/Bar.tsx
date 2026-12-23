@@ -24,7 +24,7 @@ export default function Bar(props: { openSettings: () => void; children: Element
                 <IconButton icon={inRows() ? 'calendar-blank' : 'rows'} label={inRows() ? 'Show weeks' : 'Show a row for each environment'} kind="quiet" class="max-md:hidden" onClick={toggle}/>
             </Show>
             <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" class="max-md:hidden" onClick={theme.toggle}/>
-            <IconButton icon="gear-six" label="Show settings" kind="quiet" onClick={() => props.openSettings()}/>
+            <IconButton icon="gear-six" label="Show settings" kind="quiet" class="bar-settings" onClick={() => props.openSettings()}/>
         </header>
     );
 }

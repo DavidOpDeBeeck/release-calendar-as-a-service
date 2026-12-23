@@ -42,7 +42,7 @@ export function createDays(still: () => boolean) {
     const next = createMemo(() => nextFrom(today()));
     const when = () => {
         const days = next().day - today();
-        return ['today', 'tomorrow'][days] ?? `in ${days} days`;
+        return days ? `in ${days} days` : 'today';
     };
     return {today, next, when};
 }

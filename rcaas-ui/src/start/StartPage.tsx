@@ -51,7 +51,7 @@ export default function StartPage() {
     return (
         <main class="flex min-h-dvh flex-col overflow-x-clip">
             <div class="m-auto grid w-[min(100%-40px,1180px)] grid-cols-1 justify-items-start pt-10 pb-8 max-md:mt-[5vh] max-md:pt-6 max-md:pb-14">
-                <h1 class="sr-only">Release Calendar: know what’s out, and what’s next.</h1>
+                <h1 class="sr-only">Know what’s out, and what’s next.</h1>
                 <p class="sr-only">It shows which version each environment uses, and on which day the next one comes.</p>
                 <Sentence name={start.name().trim()} days={days}/>
                 <NameForm start={start} setInField={setInField}/>

@@ -36,6 +36,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         const waiting = page.getByRole('main').filter({hasText: 'Getting the calendar…'});
         await expect(waiting).toBeVisible();
         expect(await waiting.evaluate(main => getComputedStyle(main).animationDelay)).toBe('0.3s');
+        expect(await waiting.evaluate(main => getComputedStyle(main).animationFillMode)).toBe('backwards');
         await expect(page.getByRole('heading', {name: 'Webshop'})).toBeVisible();
         await expect(waiting).toBeHidden();
     });
@@ -56,6 +57,8 @@ test('takes you from an empty project to its first release', async ({page, serve
     await page.getByRole('button', {name: 'Add release'}).click();
     await expect(page.getByRole('heading', {name: 'PRD'})).toBeVisible();
     await expect(nothingPlanned).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', {name: 'Show settings'})).toBeFocused();
 });
 
 test('leaves the bar and “Try again” free when nothing is planned', async ({page, server}) => {

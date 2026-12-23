@@ -36,7 +36,7 @@ test('says so when the server doesn’t answer', async ({page, server}) => {
 
 test('tells what a calendar does, also to a screen reader', async ({page}) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', {name: 'Release Calendar: know what’s out, and what’s next.'})).toBeAttached();
+    await expect(page.getByRole('heading', {name: 'Know what’s out, and what’s next.'})).toBeAttached();
     await expect(page.getByRole('paragraph')).toHaveText(['It shows which version each environment uses, and on which day the next one comes.']);
     await expect(sentence(page)).toHaveText(FIRST);
 });
@@ -96,6 +96,9 @@ test('keeps the field in place while you type, also a long name', async ({page})
         await field.fill(name);
         await expect(sentence(page)).toContainText(name);
         expect(await field.boundingBox()).toEqual(place);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+        const cut = await page.locator('.sentence-version, .sentence-project').evaluateAll(parts => parts.some(({scrollWidth, clientWidth}) => clientWidth && scrollWidth > clientWidth + 1));
+        expect(cut).toBe(name.length > 60);
     }
     await field.fill('');
     await page.getByRole('button', {name: 'Create project'}).click();
