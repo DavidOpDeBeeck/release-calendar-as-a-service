@@ -267,6 +267,13 @@
         color: var(--muted);
     }
 
+    .pill[data-kind=gone] {
+        border: 2px dashed var(--v);
+        background: var(--under, var(--bg));
+        color: var(--muted);
+        text-decoration: line-through;
+    }
+
     .drawer {
         position: fixed;
         inset: 10px 10px 10px auto;

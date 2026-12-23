@@ -1,0 +1,95 @@
+@layer components {
+    .drawer-body:has(.environments[data-short]) {
+        scrollbar-gutter: stable;
+    }
+
+    .environment {
+        background: var(--surface);
+        --under: var(--surface);
+    }
+
+    .environment .btn.small.soft {
+        --btn: var(--raised);
+        --btn-hover: color-mix(in oklab, var(--raised) 90%, var(--ink));
+        --btn-active: color-mix(in oklab, var(--raised) 80%, var(--ink));
+    }
+
+    .environments[data-short] .environment {
+        transition: background-color 220ms;
+    }
+
+    .environments[data-short] .environment:not([data-open]) {
+        background: transparent;
+    }
+
+    .btn.environment-row {
+        --h: 36px;
+        --pill-h: 21px;
+        --btn: transparent;
+        --btn-hover: color-mix(in oklab, var(--ink) 6%, transparent);
+        --btn-active: color-mix(in oklab, var(--ink) 10%, transparent);
+    }
+
+    .btn.environment-row:active {
+        scale: 1;
+    }
+
+    .environment-row .pill {
+        min-width: 0;
+        margin-left: 14px;
+        font-size: 13.5px;
+    }
+
+    .environment-row .pill::before {
+        content: '';
+        position: absolute;
+        right: 100%;
+        width: 18px;
+        height: 3px;
+        background: var(--v);
+    }
+
+    .environment-row > .icon {
+        width: 14px;
+        height: 14px;
+        color: var(--muted);
+        transition: rotate 240ms var(--slide);
+    }
+
+    .environment-row[aria-expanded=true] > .icon {
+        rotate: 180deg;
+    }
+
+    .environments[data-short] .environment-fold {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        opacity: 0;
+        transition: grid-template-rows 240ms var(--slide), opacity 160ms, visibility 0s 240ms;
+    }
+
+    .environments[data-short] .environment-fold > * {
+        overflow: hidden;
+    }
+
+    .environments[data-short] [data-open] > .environment-fold {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        opacity: 1;
+        transition: grid-template-rows 240ms var(--slide), opacity 240ms;
+    }
+
+    .btn.upcoming {
+        --btn: var(--surface);
+    }
+
+    .btn.upcoming[aria-pressed=true] {
+        box-shadow: inset 0 0 0 2px var(--v);
+    }
+
+    @media (width < 48rem), (pointer: coarse) {
+        .btn.environment-row {
+            --h: 42px;
+        }
+    }
+}

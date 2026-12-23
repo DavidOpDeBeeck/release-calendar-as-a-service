@@ -1,0 +1,63 @@
+import {createSignal, For, Show, useContext} from 'solid-js';
+import type {createEnvironmentsNow} from '../coming.ts';
+import {Button} from '../controls/Button.tsx';
+import {DrawerBody} from '../controls/Drawer.tsx';
+import {Message} from '../controls/fields.tsx';
+import {useProject, type Specification} from '../project.ts';
+import {ThemeContext} from '../theme.ts';
+import Environment from './Environment.tsx';
+import {keyOf, type Unfolded} from './unfolded.ts';
+
+const MOST_CARDS = 5;
+
+type ReleasesProps = {
+    now: ReturnType<typeof createEnvironmentsNow>;
+    unfolded: Unfolded;
+    latest: string;
+    add: () => void;
+    reschedule: (specification: Specification, index: number) => void;
+};
+
+export default function Releases(props: ReleasesProps) {
+    const {specifications, save} = useProject();
+    const theme = useContext(ThemeContext);
+    const [error, setError] = createSignal('');
+    const short = () => specifications().length > MOST_CARDS;
+    const next = (index: number) => props.now.environments()[index]?.coming.find(({date}) => date > props.now.today());
+
+    const change = async (to: (specifications: Specification[]) => Specification[]) => {
+        setError('');
+        await save(to).catch(error => setError(error.message));
+    };
+    const remove = (index: number) => change(all => all.filter((_, i) => i !== index));
+    const removeRescheduling = (index: number, which: number) => change(all => all.map((each, i) =>
+        i === index ? {...each, reschedulings: each.reschedulings.filter((_, j) => j !== which)} : each));
+
+    return (
+        <div class="view flex min-h-0 flex-1 flex-col">
+            <DrawerBody>
+                <Show when={error()}><Message>{error()}</Message></Show>
+                <div class={['environments grid grid-cols-1', short() ? 'gap-0.5' : 'gap-3']} data-short={short() ? '' : undefined}>
+                    <For each={specifications()} keyed={keyOf} fallback={<p class="text-muted">No releases yet. Add the first one, and it’s on the calendar.</p>}>
+                        {(specification, index) => (
+                            <Environment specification={specification()}
+                                         version={props.now.environments()[index()]?.value}
+                                         next={next(index())}
+                                         short={short()}
+                                         open={!short() || props.unfolded.has(specification())}
+                                         latest={props.latest === keyOf(specification())}
+                                         toggle={() => props.unfolded.toggle(specification())}
+                                         reschedule={() => props.reschedule(specification(), index())}
+                                         remove={() => void remove(index())}
+                                         removeRescheduling={which => void removeRescheduling(index(), which)}/>
+                        )}
+                    </For>
+                </div>
+            </DrawerBody>
+            <footer class="flex justify-between gap-2.5 border-t border-line px-6 pt-3 pb-5 max-md:px-4.5 max-md:pt-2.5 max-md:pb-[max(14px,env(safe-area-inset-bottom))]">
+                <Button kind="primary" icon="plus" onClick={() => props.add()}>Add a release</Button>
+                <Button class="md:hidden" icon={theme.dark() ? 'sun' : 'moon'} onClick={theme.toggle}>{theme.dark() ? 'Light' : 'Dark'}</Button>
+            </footer>
+        </div>
+    );
+}
