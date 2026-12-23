@@ -1,4 +1,4 @@
-import {expect, test as base, type BrowserContext, type Page} from '@playwright/test';
+import {expect, test as base, type BrowserContext, type Locator, type Page} from '@playwright/test';
 import {InventedServer, type Release} from './server.ts';
 
 export {expect};
@@ -52,3 +52,16 @@ export const releaseOf = (page: Page, environment: string, version: string, day:
     page.getByRole('group', {name: environment, exact: true, includeHidden: true})
         .locator('.run', {hasText: `on ${day}`})
         .locator('.pill[data-kind=release]', {hasText: new RegExp(`(^|\\s)${version}$`)});
+
+export const monthOf = (page: Page, name: string) => page.getByRole('region', {name, exact: true});
+
+export const dayOf = (page: Page, date: string) => page.locator(`.rows time[datetime="${date}"]`);
+
+export const runsOf = async (line: Locator) => {
+    await expect(line.locator('.runs')).toHaveCount(3);
+    return line.locator('.runs').nth(1);
+};
+
+export const drawn = (page: Page) => page.locator('.rows').evaluate(async view => {
+    await Promise.all(view.getAnimations({subtree: true}).map(({finished}) => finished));
+});

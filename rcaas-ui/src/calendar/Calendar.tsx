@@ -1,5 +1,5 @@
 import './calendar.css';
-import {createEffect, createMemo, onSettled, Show} from 'solid-js';
+import {createMemo, onSettled, Show} from 'solid-js';
 import {useChoice} from '../environments/choice.ts';
 import {useProject} from '../project.ts';
 import {daysOf} from './lanes.ts';
@@ -15,7 +15,7 @@ export default function Calendar() {
     const month = createMemo(() => days().find(({otherMonth}) => !otherMonth)!.date.slice(0, 7));
     const {inRows} = useLayout();
     const size = () => choice.lines() <= LINES_IN_WEEKS ? 'few' : choice.lines() <= 10 ? 'some' : 'many';
-    const place: Place = {month: '', left: 0, top: 0};
+    const place: Place = {month: '', day: '', part: 0, top: 0};
     let main!: HTMLElement;
     let focused: string | undefined;
 
@@ -32,19 +32,19 @@ export default function Calendar() {
     const releaseFocus = ({relatedTarget}: FocusEvent) => {
         if (relatedTarget) forgetFocus();
     };
-    createEffect(() => [month(), inRows()], () => {
+    const restoreFocus = () => void requestAnimationFrame(() => {
         if (focused === undefined || document.activeElement !== document.body) return;
-        const button = main.querySelector<HTMLElement>(`.sheets > .sheet [data-position="${focused}"] .only`);
+        const button = main.querySelector<HTMLElement>(`:is(.sheets > .sheet, .rows) [data-position="${focused}"] .only`);
         button?.focus({preventScroll: true});
-        queueMicrotask(() => button?.parentElement?.scrollIntoView({block: 'nearest', inline: 'nearest'}));
+        button?.parentElement?.scrollIntoView({block: 'nearest', inline: 'nearest'});
     });
 
     return (
         <main class="calendar" ref={main} data-layout={inRows() ? 'rows' : 'weeks'} data-size={size()} data-active={choice.active() ? '' : undefined}
               style={{'--lines': `${choice.lines()}`}} onFocusIn={holdFocus} onFocusOut={releaseFocus}>
-            <Sheets month={month()}>{() => (
-                <Show when={inRows()} fallback={<Weeks days={days()}/>}><Rows days={days()} month={month()} place={place}/></Show>
-            )}</Sheets>
+            <Show when={inRows() && days()} fallback={<Sheets month={month()} arrived={restoreFocus}>{() => <Weeks days={days()}/>}</Sheets>}>
+                {days => <Rows days={days()} place={place} arrived={restoreFocus}/>}
+            </Show>
         </main>
     );
 }

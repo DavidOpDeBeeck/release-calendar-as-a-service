@@ -330,7 +330,7 @@
         animation: draw 520ms cubic-bezier(.45, 0, .15, 1) backwards calc(var(--row) * 45ms);
     }
 
-    .sheets > .sheet .pill[data-kind=release] {
+    :is(.sheets > .sheet, .runs[data-opening]) .pill[data-kind=release] {
         animation: pop 320ms var(--pop) backwards calc(var(--row) * 45ms + 320ms);
     }
 
@@ -338,7 +338,7 @@
         container-type: inline-size;
     }
 
-    .sheets > .sheet .run[data-slid] .pill[data-kind=release] {
+    :is(.sheets > .sheet, .runs[data-opening]) .run[data-slid] .pill[data-kind=release] {
         animation: slide-in 700ms var(--slide) backwards calc(var(--row) * 45ms + 620ms);
     }
 

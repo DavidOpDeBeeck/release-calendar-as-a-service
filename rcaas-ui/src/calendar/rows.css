@@ -8,15 +8,24 @@
         height: calc(100dvh - var(--bar-h));
         overflow: auto;
         overscroll-behavior-x: contain;
-        scroll-padding: var(--head-h) 0 var(--spare) var(--name);
+        scroll-padding: var(--head-h) 0 var(--spare);
+        container-type: inline-size;
+        -webkit-user-select: none;
+        user-select: none;
+        --hide: inset(-8px 100% -8px 0);
         --head-h: 56px;
-        --day-w: max(34px, calc(var(--digits) * 7px + 13px));
+        --day-w: max(34px, calc(var(--digits) * 7px + 13px), calc((100cqw - var(--name)) / 31));
         --name: clamp(124px, calc(var(--longest) * 7.5px + 62px), 220px);
     }
 
-    .rows-month {
+    .rows[data-dragging],
+    .rows[data-dragging] * {
+        cursor: grabbing;
+    }
+
+    .rows-all {
         position: relative;
-        min-width: calc(var(--name) + var(--days) * var(--day-w));
+        width: calc(var(--name) + var(--all) * var(--day-w));
         min-height: 100%;
         padding: var(--head-h) 0 var(--spare);
     }
@@ -24,7 +33,18 @@
     .rows-days,
     .rows .lane {
         display: grid;
-        grid-template-columns: var(--name) repeat(var(--days), minmax(var(--day-w), 1fr));
+        grid-template-columns: var(--name) 1fr;
+    }
+
+    .rows-month,
+    .runs {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(var(--name) + var(--from) * var(--day-w));
+        display: grid;
+        grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+        width: calc(var(--days) * var(--day-w));
     }
 
     .rows-days {
@@ -59,6 +79,15 @@
         box-shadow: inset 1px 0 var(--line);
     }
 
+    .rows-day[data-first] {
+        box-shadow: inset 2px 0 color-mix(in oklab, var(--ink) 30%, var(--bg));
+    }
+
+    .rows-day[data-first] small {
+        color: var(--ink);
+        font-weight: 700;
+    }
+
     .rows-day[data-today] {
         background: color-mix(in oklab, var(--sun) 13%, var(--bg));
     }
@@ -74,6 +103,7 @@
         padding-top: 5px;
         background: inherit;
         box-shadow: inherit;
+        cursor: grab;
     }
 
     .rows-strip small {
@@ -150,14 +180,10 @@
     }
 
     .runs {
-        display: grid;
-        grid-column: 2 / -1;
-        grid-row: 1;
-        grid-template-columns: subgrid;
-        height: 100%;
+        animation: appear 200ms backwards;
     }
 
-    .sheets > .sheet .runs {
+    .runs[data-opening] {
         animation: draw 520ms cubic-bezier(.45, 0, .15, 1) backwards calc(var(--row) * 45ms);
     }
 
@@ -173,7 +199,7 @@
 
     @media (width < 48rem) {
         .rows {
-            --day-w: max(32px, calc(var(--digits) * 7px + 11px));
+            --day-w: max(32px, calc(var(--digits) * 7px + 11px), calc((100cqw - var(--name)) / 31));
             --name: clamp(98px, calc(var(--longest) * 8.5px + 50px), 132px);
         }
 
@@ -199,5 +225,11 @@
         .rows .pill[data-kind=release] {
             box-shadow: 0 0 0 2px var(--bg);
         }
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
     }
 }

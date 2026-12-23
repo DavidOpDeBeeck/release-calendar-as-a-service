@@ -89,6 +89,8 @@ listed in `master.xml`.
 | `coming.ts` | What each environment has in use today, and its releases in this month and the next |
 | `calendar/lanes.ts` | The environments on each day, put together from the calendar and the project |
 | `calendar/layout.ts` | Whether the calendar is in weeks or in rows |
+| `calendar/months.ts` | The months around the one you see in rows, loaded ahead |
+| `calendar/moving.ts` | Dragging the days with a mouse, and gliding to another month |
 | `domain` | The types of what the server sends, and `YearMonth` |
 
 `app.css` names the colours for light and dark, and Tailwind has them as `bg-surface` or `text-muted`. The nine colours
