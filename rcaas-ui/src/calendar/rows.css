@@ -1,0 +1,194 @@
+@layer components {
+    .calendar[data-layout=rows] {
+        --lane-h: clamp(27px, calc((100dvh - var(--bar-h) - 72px - var(--spare)) / var(--lines)), 46px);
+        --pill-h: 22px;
+    }
+
+    .rows {
+        height: calc(100dvh - var(--bar-h));
+        overflow: auto;
+        overscroll-behavior-x: contain;
+        scroll-padding: var(--head-h) 0 var(--spare) var(--name);
+        --head-h: 56px;
+        --day-w: 36px;
+        --name: clamp(124px, calc(var(--longest) * 7.5px + 62px), 220px);
+    }
+
+    .rows-month {
+        position: relative;
+        min-width: calc(var(--name) + var(--days) * var(--day-w));
+        min-height: 100%;
+        padding: var(--head-h) 0 var(--spare);
+    }
+
+    .rows-days,
+    .rows .lane {
+        display: grid;
+        grid-template-columns: var(--name) repeat(var(--days), minmax(var(--day-w), 1fr));
+    }
+
+    .rows-days {
+        position: absolute;
+        inset: 0;
+    }
+
+    .rows-side,
+    .rows-corner {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        grid-area: 1 / 1;
+        background: var(--bg);
+    }
+
+    .rows-corner {
+        top: 0;
+        z-index: 5;
+        height: var(--head-h);
+    }
+
+    .rows-day {
+        border-left: 1px solid transparent;
+        background: var(--bg);
+    }
+
+    .rows-day[data-weekend] {
+        background: var(--weekend);
+    }
+
+    .rows-day[data-monday] {
+        border-left-color: var(--line);
+    }
+
+    .rows-day[data-today] {
+        background: color-mix(in oklab, var(--sun) 13%, var(--bg));
+    }
+
+    .rows-strip {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        display: grid;
+        align-content: start;
+        justify-items: center;
+        height: var(--head-h);
+        padding-top: 5px;
+        background: inherit;
+    }
+
+    .rows-strip small {
+        height: 18px;
+        color: var(--muted);
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .rows .date {
+        display: grid;
+        place-items: center;
+        margin: 0;
+        padding: 0;
+    }
+
+    .rows-day[data-weekend] .date {
+        color: var(--muted);
+    }
+
+    .rows .lane {
+        border-top: 1px solid color-mix(in oklab, var(--line) 55%, transparent);
+    }
+
+    .rows .lane[data-off] {
+        border-top-width: 0;
+    }
+
+    .rows .only {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        grid-area: 1 / 1;
+        height: 100%;
+    }
+
+    .rows-name {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        display: flex;
+        grid-area: 1 / 1;
+        align-items: center;
+        gap: 6px;
+        height: 100%;
+        min-width: 0;
+        padding: 0 8px 0 14px;
+        overflow: hidden;
+        background: var(--bg);
+        font: 600 14.5px/1.3 var(--narrow);
+        white-space: nowrap;
+    }
+
+    .rows-name::before {
+        content: '';
+        flex-shrink: 0;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--v);
+    }
+
+    .rows-name b {
+        min-width: 0;
+        overflow: hidden;
+        font-weight: 700;
+        text-overflow: ellipsis;
+    }
+
+    .rows-name span {
+        margin-left: auto;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .runs {
+        display: grid;
+        grid-column: 2 / -1;
+        grid-row: 1;
+        grid-template-columns: subgrid;
+        height: 100%;
+    }
+
+    .sheets > .sheet .runs {
+        animation: draw 520ms cubic-bezier(.45, 0, .15, 1) backwards calc(var(--row) * 45ms);
+    }
+
+    .rows .pill {
+        min-width: 0;
+        padding: 0 5px;
+        font-size: 13px;
+    }
+
+    .rows .pill-name {
+        display: none;
+    }
+
+    @media (width < 48rem) {
+        .rows {
+            --day-w: 32px;
+            --name: clamp(98px, calc(var(--longest) * 7px + 50px), 132px);
+        }
+
+        .rows-name {
+            gap: 5px;
+            padding: 0 6px 0 8px;
+        }
+
+        .rows .pill {
+            padding: 0 4px;
+            font-size: 12.5px;
+        }
+
+        .rows .pill[data-kind=release] {
+            box-shadow: 0 0 0 2px var(--bg);
+        }
+    }
+}

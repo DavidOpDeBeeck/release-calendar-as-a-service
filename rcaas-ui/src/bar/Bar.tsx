@@ -1,10 +1,10 @@
 import './bar.css';
-import {onSettled, useContext} from 'solid-js';
+import {onSettled, useContext, type Element} from 'solid-js';
 import {Button, IconButton} from '../controls/Button.tsx';
 import {useProject} from '../project.ts';
 import {ThemeContext} from '../theme.ts';
 
-export default function Bar(props: { openSettings: () => void }) {
+export default function Bar(props: { openSettings: () => void; children: Element }) {
     const {project, isThisMonth, toThisMonth} = useProject();
     const theme = useContext(ThemeContext);
     return (
@@ -12,7 +12,8 @@ export default function Bar(props: { openSettings: () => void }) {
             <h1 class="bar-project">{project().name}</h1>
             <Months/>
             <Button class={['bar-today', {away: !isThisMonth()}]} kind={isThisMonth() ? 'quiet' : 'primary'} onClick={toThisMonth}>Today</Button>
-            <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" onClick={theme.toggle}/>
+            {props.children}
+            <IconButton icon={theme.dark() ? 'moon' : 'sun'} label="Toggle color mode" kind="quiet" class="max-md:hidden" onClick={theme.toggle}/>
             <IconButton icon="gear-six" label="Show settings" kind="quiet" onClick={() => props.openSettings()}/>
         </header>
     );

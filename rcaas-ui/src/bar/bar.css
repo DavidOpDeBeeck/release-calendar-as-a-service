@@ -91,7 +91,7 @@
 
         .btn.bar-today {
             min-height: 34px;
-            padding: 0 12px;
+            padding: 0 10px;
         }
 
         .bar-today:not(.away) {

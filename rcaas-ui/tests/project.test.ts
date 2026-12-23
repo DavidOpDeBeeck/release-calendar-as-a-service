@@ -43,9 +43,9 @@ test('adds a release that others see too', async ({page, browser, server}) => {
     await page.getByRole('button', {name: 'Add a release'}).click();
     await page.getByRole('button', {name: 'Add release'}).click();
     await expect(page.getByText('Name the environment, such as PRD.')).toBeVisible();
-    await expect(page.getByLabel('Environment')).toBeFocused();
+    await expect(page.getByLabel('Environment', {exact: true})).toBeFocused();
 
-    await page.getByLabel('Environment').fill('DEMO');
+    await page.getByLabel('Environment', {exact: true}).fill('DEMO');
     await page.getByLabel('Version', {exact: true}).fill('7');
     await page.getByLabel('Start date').fill('2027-01-12');
     await page.getByLabel('Sprint length', {exact: true}).fill('7');
@@ -91,7 +91,8 @@ test('removes an environment', async ({page}) => {
     await expect(page.getByRole('group', {name: 'ACC', includeHidden: true})).toHaveCount(0);
 });
 
-test('is light or dark, and remembers it', async ({page}) => {
+test('is light or dark, and remembers it', async ({page, isMobile}) => {
+    test.skip(isMobile);
     await page.goto('/webshop');
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'light');

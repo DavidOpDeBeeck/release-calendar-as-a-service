@@ -1,22 +1,16 @@
 @layer components {
     .calendar {
         --lane-h: 29px;
+        --page: var(--bg);
+        --spare: 0px;
         position: relative;
         display: flex;
         flex: 1;
         flex-direction: column;
     }
 
-    .calendar[data-size=some] {
-        --lane-h: 25px;
-        --pill-h: 21px;
-        --pill-text: 13.5px;
-    }
-
-    .calendar[data-size=many] {
-        --lane-h: 21px;
-        --pill-h: 18px;
-        --pill-text: 12.5px;
+    .calendar[data-active] {
+        --spare: 76px;
     }
 
     .sheets {
@@ -86,6 +80,10 @@
         border-top: 1px solid var(--line);
     }
 
+    .calendar[data-active] .week:last-child {
+        padding-bottom: var(--spare);
+    }
+
     .week-days {
         position: absolute;
         inset: 0;
@@ -149,6 +147,35 @@
         grid-template-columns: repeat(7, minmax(0, 1fr));
         align-items: center;
         height: var(--lane-h);
+        transition: height 320ms var(--slide), opacity 220ms, background-color var(--fast);
+    }
+
+    .lane[data-pressable] {
+        cursor: pointer;
+    }
+
+    .lane[data-near] {
+        background: color-mix(in oklab, var(--v) 12%, transparent);
+        --bg: color-mix(in oklab, var(--v) 12%, var(--page));
+    }
+
+    .lane[data-off] {
+        height: 0;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: height 320ms var(--slide), opacity 160ms, visibility 0s 320ms;
+    }
+
+    .only {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+    }
+
+    .only:focus-visible {
+        z-index: 2;
+        outline-offset: -3px;
     }
 
     .run {
@@ -199,15 +226,11 @@
     }
 
     .week .pill {
-        font-size: var(--pill-text, 15px);
+        font-size: 15px;
     }
 
     .run .pill[data-kind=release] {
         box-shadow: 0 0 0 4px var(--bg);
-    }
-
-    .calendar[data-size=many] .run .pill[data-kind=release] {
-        box-shadow: 0 0 0 3px var(--bg);
     }
 
     .run[data-other] .pill {
@@ -237,7 +260,7 @@
         --hide: inset(-8px 0 -8px 100%);
     }
 
-    .sheets > .sheet .lane {
+    .sheets > .sheet .week .lane {
         animation: draw 520ms cubic-bezier(.45, 0, .15, 1) backwards calc(var(--row) * 45ms);
     }
 
@@ -257,11 +280,6 @@
         .calendar {
             --lane-h: 28px;
             --pill-h: 22px;
-            --pill-text: 14px;
-        }
-
-        .calendar[data-size=many] {
-            --pill-text: 12px;
         }
 
         .weekdays {
@@ -298,6 +316,7 @@
         .week .pill {
             min-width: 34px;
             padding: 0 7px;
+            font-size: 14px;
         }
 
         .week .run:not([data-start]) .pill-name {
@@ -307,7 +326,7 @@
         .week .run[data-start] .pill {
             margin-left: 2px;
             padding: 0 4px;
-            font-size: min(13px, var(--pill-text));
+            font-size: 13px;
             letter-spacing: -.01em;
         }
     }
